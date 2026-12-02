@@ -2,10 +2,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'screens/archive_screen.dart';
-import 'screens/lobby_screen.dart';
+import 'screens/lobby_hub_screen.dart';
 import 'screens/main_dilemma_screen.dart';
 import 'screens/profile_screen.dart';
 import 'services/local_notification_service.dart';
@@ -14,6 +15,8 @@ import 'utils/server_time_util.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Telefon uygulaması: yatay modda kart düzeni bozulmasın.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   try {
     await Firebase.initializeApp();
@@ -76,7 +79,7 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
 
     final screens = [
       const MainDilemmaScreen(),
-      LobbyScreen(lobbyCode: 'DEMO12', todayDate: today),
+      LobbyHubScreen(todayDate: today),
       const ArchiveScreen(),
       const ProfileScreen(),
     ];

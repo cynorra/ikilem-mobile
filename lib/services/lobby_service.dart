@@ -72,4 +72,16 @@ class LobbyService {
 
     await AnalyticsService.logLobbyAction('joined');
   }
+
+  // Lobiden ayrıl: üyeliği sil ve kullanıcı dokümanındaki referansı temizle
+  Future<void> leaveLobby(String code) async {
+    final uid = _auth.currentUser!.uid;
+    await _firestore.collection('lobbies').doc(code).update({
+      'members.$uid': FieldValue.delete(),
+    });
+    await _firestore.collection('users').doc(uid).set({
+      'current_lobby_code': FieldValue.delete(),
+    }, SetOptions(merge: true));
+    await AnalyticsService.logLobbyAction('left');
+  }
 }

@@ -7,11 +7,13 @@ import 'package:share_plus/share_plus.dart';
 class LobbyScreen extends StatelessWidget {
   final String lobbyCode;
   final String todayDate;
+  final VoidCallback? onLeave;
 
   const LobbyScreen({
     super.key,
     required this.lobbyCode,
     required this.todayDate,
+    this.onLeave,
   });
 
   @override
@@ -23,6 +25,12 @@ class LobbyScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          if (onLeave != null)
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Lobiden ayrıl',
+              onPressed: onLeave,
+            ),
           IconButton(
             icon: const Icon(Icons.share),
             tooltip: 'Davet Kodunu Paylaş',
