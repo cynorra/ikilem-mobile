@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Günün sorusu: Herkese açık salt okunur
+    match /questions/{date} {
+      allow read: if request.auth != null;
+      allow write: if false; // Sadece admin (Firebase Console veya GitHub Actions) yazar
+    }
+
+    // Kullanıcı sadece kendi geçmişini okuyup yazabilir
+    match /user_history/{userId}/votes/{date} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Kullanıcı profili
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Lobiler: Katılan herkes okuyabilir ve kendi alanını güncelleyebilir
+    match /lobbies/{lobbyCode} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

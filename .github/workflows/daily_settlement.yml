@@ -1,0 +1,23 @@
+name: Daily Settlement
+
+on:
+  schedule:
+    # Her gece 23:59 TSI (20:59 UTC)
+    - cron: '59 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install firebase-admin
+      - name: Run Settlement Script
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        run: python scripts/settle_daily_scores.py

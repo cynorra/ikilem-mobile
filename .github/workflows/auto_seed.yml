@@ -1,0 +1,24 @@
+name: Auto Seed Next Month Dilemmas
+
+on:
+  schedule:
+    # Her ayın 25'inde gece 02:00'de çalışır
+    - cron: '0 2 25 * *'
+  workflow_dispatch:
+
+jobs:
+  seed_questions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install google-generativeai firebase-admin
+      - name: Run Auto Seeder
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python scripts/generate_monthly_questions.py
