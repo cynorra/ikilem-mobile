@@ -63,3 +63,7 @@ serviceAccountKey.json
 android/build/
 android/app/build/
 android/.gradle/
+
+# Tasarım önizleme çıktıları
+build/preview/
+flutter_*.log

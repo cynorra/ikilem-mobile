@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/lobby_service.dart';
+import '../widgets/archive_list.dart';
+import '../widgets/lobby_widgets.dart';
 import 'lobby_screen.dart';
 
 /// Lobi sekmesi: lobin yoksa kur / koda katıl, varsa lobi ekranını göster.
@@ -216,15 +218,11 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     if (Firebase.apps.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Lobi')),
-        body: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
+        body: const EmptyState(
+          icon: Icons.cloud_off,
+          title: 'Bağlanılamadı',
+          message:
               'Lobi için internet bağlantısı gerekiyor. Birazdan tekrar dene.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
-            ),
-          ),
         ),
       );
     }
@@ -238,52 +236,13 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
       );
     }
 
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lobi', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
+      appBar: AppBar(title: const Text('Lobi')),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Icon(Icons.groups_rounded, size: 72, color: scheme.primary),
-            const SizedBox(height: 16),
-            const Text(
-              'Arkadaşlarınla aynı ikilemi çöz',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Bir lobi kur, kodu paylaş. Kim hangi tarafı seçmiş birlikte gör.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 32),
-            FilledButton.icon(
-              onPressed: _busy ? null : _create,
-              icon: const Icon(Icons.add),
-              label: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 14),
-                child: Text('Lobi kur'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _join,
-              icon: const Icon(Icons.login),
-              label: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 14),
-                child: Text('Koda katıl'),
-              ),
-            ),
-            if (_busy)
-              const Padding(
-                padding: EdgeInsets.only(top: 24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-          ],
+        child: LobbyIntro(
+          busy: _busy,
+          onCreate: _busy ? null : _create,
+          onJoin: _busy ? null : _join,
         ),
       ),
     );

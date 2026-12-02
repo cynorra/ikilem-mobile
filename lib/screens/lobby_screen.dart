@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../widgets/archive_list.dart';
+import '../widgets/lobby_widgets.dart';
+
 class LobbyScreen extends StatelessWidget {
   final String lobbyCode;
   final String todayDate;
@@ -16,14 +19,20 @@ class LobbyScreen extends StatelessWidget {
     this.onLeave,
   });
 
+  void _share() {
+    SharePlus.instance.share(
+      ShareParams(
+        text:
+            'Günün ikileminde taraf seç, bana katıl! İkilem lobi kodum: $lobbyCode',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Lobi: $lobbyCode',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Lobi'),
         actions: [
           if (onLeave != null)
             IconButton(
@@ -31,110 +40,61 @@ class LobbyScreen extends StatelessWidget {
               tooltip: 'Lobiden ayrıl',
               onPressed: onLeave,
             ),
-          IconButton(
-            icon: const Icon(Icons.share),
-            tooltip: 'Davet Kodunu Paylaş',
-            onPressed: () {
-              SharePlus.instance.share(
-                ShareParams(
-                  text:
-                      'Günün ikileminde durumlar karışık! Lobime katıl, tarafını seç: Kod: $lobbyCode',
-                ),
-              );
-            },
-          ),
         ],
       ),
       body: Firebase.apps.isEmpty
-          ? const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Lobi özelliği için Firebase yapılandırması (flutterfire configure) gereklidir.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
+          ? const EmptyState(
+              icon: Icons.cloud_off,
+              title: 'Bağlanılamadı',
+              message: 'Lobi için internet bağlantısı gerekiyor.',
             )
           : StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('lobbies')
-            .doc(lobbyCode)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+              stream: FirebaseFirestore.instance
+                  .collection('lobbies')
+                  .doc(lobbyCode)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          if (!snapshot.hasData || !snapshot.data!.exists) {
-            return const Center(
-              child: Text(
-                'Bu kodla aktif bir lobi bulunamadı.',
-                style: TextStyle(color: Colors.grey),
-              ),
-            );
-          }
+                if (snapshot.hasError ||
+                    !snapshot.hasData ||
+                    !snapshot.data!.exists) {
+                  return const EmptyState(
+                    icon: Icons.search_off,
+                    title: 'Lobi bulunamadı',
+                    message: 'Bu kodla aktif bir lobi yok. Ayrılıp yeniden katılmayı dene.',
+                  );
+                }
 
-          final data = snapshot.data!.data() as Map<String, dynamic>;
-          final members = (data['members'] as Map<String, dynamic>?) ?? {};
-          final memberList = members.entries.toList();
+                final data = snapshot.data!.data() as Map<String, dynamic>;
+                final members =
+                    (data['members'] as Map<String, dynamic>?) ?? {};
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: memberList.length,
-            separatorBuilder: (_, _) => const Divider(),
-            itemBuilder: (context, index) {
-              final member = memberList[index].value as Map<String, dynamic>;
-              final name = (member['name'] ?? 'İsimsiz').toString();
-              final lastVoteDate = member['last_vote_date'];
-              final hasVotedToday = lastVoteDate == todayDate;
-              final choice = (member['last_choice'] ?? '?').toString();
+                final list = members.values.map((raw) {
+                  final m = raw as Map<String, dynamic>;
+                  return LobbyMember(
+                    name: (m['name'] ?? 'İsimsiz').toString(),
+                    choice: m['last_choice']?.toString(),
+                    votedToday: m['last_vote_date'] == todayDate,
+                    isAdmin: m['role'] == 'admin',
+                  );
+                }).toList();
 
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: hasVotedToday
-                      ? (choice == 'A'
-                          ? Colors.blueAccent
-                          : Colors.deepPurpleAccent)
-                      : Colors.grey.shade300,
-                  child: Text(
-                    hasVotedToday ? choice : '?',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  name,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  hasVotedToday ? 'Günün seçimini yaptı' : 'Henüz oy vermedi',
-                  style: TextStyle(
-                    color: hasVotedToday ? Colors.green : Colors.grey,
-                    fontSize: 12,
-                  ),
-                ),
-                trailing: !hasVotedToday
-                    ? OutlinedButton(
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('$name dürtüldü! 🔔')),
-                          );
-                        },
-                        child: const Text(
-                          'Dürt',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      )
-                    : null,
-              );
-            },
-          );
-        },
-      ),
+                return LobbyRoom(
+                  code: lobbyCode,
+                  members: list,
+                  onShare: _share,
+                  onNudge: (name) {
+                    HapticFeedback.lightImpact();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('$name dürtüldü')),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }
