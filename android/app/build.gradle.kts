@@ -5,6 +5,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase yapılandırması depoda tutulmaz; dosya varsa eklenti devreye girer.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.cynnora.dilemma"
     compileSdk = flutter.compileSdkVersion

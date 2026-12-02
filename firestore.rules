@@ -1,26 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Günün sorusu: Herkese açık salt okunur
+    // Günün sorusu: giriş yapan herkes okur, sadece sunucu/admin yazar
     match /questions/{date} {
       allow read: if request.auth != null;
-      allow write: if false; // Sadece admin (Firebase Console veya GitHub Actions) yazar
+      allow write: if false;
     }
 
-    // Kullanıcı sadece kendi geçmişini okuyup yazabilir
+    // Kullanıcı sadece kendi oy geçmişini okuyup yazabilir
     match /user_history/{userId}/votes/{date} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Kullanıcı profili
+    // Kullanıcı profili (seri, puan, lobi kodu): sadece sahibi
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Lobiler: Katılan herkes okuyabilir ve kendi alanını güncelleyebilir
+    // Lobiler: kodu bilen tek tek okuyabilir (listeleme yok, kod tahmini zorlaşır).
+    // Kuran kişi kendini admin olarak yazar; herkes sadece kendi üye kaydını ekler/siler/günceller.
     match /lobbies/{lobbyCode} {
-      allow read, write: if request.auth != null;
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.created_by == request.auth.uid;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+      allow delete: if request.auth != null && resource.data.created_by == request.auth.uid;
     }
   }
 }
