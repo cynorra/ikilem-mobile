@@ -17,6 +17,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Telefon uygulaması: yatay modda kart düzeni bozulmasın.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await ThemeController.instance.load();
 
   try {
     await Firebase.initializeApp();
@@ -31,6 +32,13 @@ Future<void> main() async {
     debugPrint('Firebase başlatılamadı (çevrimdışı/demo modu aktif): $e');
   }
 
+  runApp(const DilemmaApp());
+
+  // Reklam ve yerel bildirim kurulumunu ilk kareyi bloklamadan arka planda başlat
+  _initBackgroundServices();
+}
+
+Future<void> _initBackgroundServices() async {
   try {
     await MobileAds.instance.initialize();
   } catch (e) {
@@ -43,8 +51,6 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Yerel bildirim başlatma uyarısı: $e');
   }
-
-  runApp(const DilemmaApp());
 }
 
 class DilemmaApp extends StatelessWidget {
@@ -52,13 +58,18 @@ class DilemmaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'İkilem',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      home: const BottomNavScaffold(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.instance,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          title: 'İkilem',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: mode,
+          home: const BottomNavScaffold(),
+        );
+      },
     );
   }
 }
@@ -72,45 +83,75 @@ class BottomNavScaffold extends StatefulWidget {
 
 class _BottomNavScaffoldState extends State<BottomNavScaffold> {
   int _currentIndex = 0;
+  late final String _today;
+  late final List<Widget> _screens;
 
   @override
-  Widget build(BuildContext context) {
-    final today = ServerTimeUtil.getTodayDateString();
-
-    final screens = [
+  void initState() {
+    super.initState();
+    _today = ServerTimeUtil.getTodayDateString();
+    _screens = [
       const MainDilemmaScreen(),
-      LobbyHubScreen(todayDate: today),
+      LobbyHubScreen(todayDate: _today),
       const ArchiveScreen(),
       const ProfileScreen(),
     ];
+  }
 
-    return Scaffold(
-      body: screens[_currentIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.bolt_outlined),
-            selectedIcon: Icon(Icons.bolt),
-            label: 'Bugün',
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: s.surfaceContainerLow,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
+      ),
+      child: Scaffold(
+        body: IndexedStack(
+          index: _currentIndex,
+          children: _screens,
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: s.outlineVariant, width: 1)),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups),
-            label: 'Lobi',
+          child: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (idx) {
+              if (idx != _currentIndex) {
+                HapticFeedback.selectionClick();
+                setState(() => _currentIndex = idx);
+              }
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.bolt_outlined),
+                selectedIcon: Icon(Icons.bolt),
+                label: 'Bugün',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.groups_outlined),
+                selectedIcon: Icon(Icons.groups),
+                label: 'Lobi',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.history_rounded),
+                selectedIcon: Icon(Icons.history_rounded),
+                label: 'Arşiv',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Profil',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.history),
-            selectedIcon: Icon(Icons.history_toggle_off),
-            label: 'Arşiv',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
+        ),
       ),
     );
   }

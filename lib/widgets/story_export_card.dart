@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class StoryExportCard extends StatelessWidget {
   final String date;
   final String questionTitle;
@@ -28,11 +30,7 @@ class StoryExportCard extends StatelessWidget {
       height: 640, // 9:16 oran
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF1E1B4B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: const Color(0xFF0E1014),
         borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
@@ -45,15 +43,15 @@ class StoryExportCard extends StatelessWidget {
               const Text(
                 'İKİLEM',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: Color(0xFFF4F1EA),
                   letterSpacing: 3,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   fontSize: 13,
                 ),
               ),
               Text(
                 date,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: const TextStyle(color: Color(0xFF9AA1AE), fontSize: 12),
               ),
             ],
           ),
@@ -63,14 +61,15 @@ class StoryExportCard extends StatelessWidget {
           Text(
             questionTitle,
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              height: 1.3,
+              color: Color(0xFFF4F1EA),
+              fontSize: 26,
+              fontWeight: FontWeight.w900,
+              height: 1.2,
+              letterSpacing: -0.6,
             ),
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.left,
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 28),
 
           // Seçenek A Kutusu
           _buildStoryOptionBox(
@@ -78,7 +77,7 @@ class StoryExportCard extends StatelessWidget {
             text: optionA,
             percent: percentA,
             isSelected: isChoiceA,
-            color: Colors.cyanAccent,
+            color: AppColors.a,
           ),
           const SizedBox(height: 14),
 
@@ -88,7 +87,7 @@ class StoryExportCard extends StatelessWidget {
             text: optionB,
             percent: percentB,
             isSelected: !isChoiceA,
-            color: Colors.purpleAccent,
+            color: AppColors.b,
           ),
 
           const Spacer(),
@@ -102,11 +101,11 @@ class StoryExportCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Text(
-                'Sen hangi taraftasın? 📲 İkilem App',
+                'Sen hangi taraftasın?  •  İkilem',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: Color(0xFFF4F1EA),
                   fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -124,28 +123,32 @@ class StoryExportCard extends StatelessWidget {
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: isSelected
-            ? color.withValues(alpha: 0.15)
-            : Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
+        gradient: isSelected ? AppColors.choiceGradient(label) : null,
+        color: isSelected ? null : const Color(0xFF171A21),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isSelected ? color : Colors.white12,
+          color: isSelected ? Colors.white : const Color(0xFF2A2F3A),
           width: isSelected ? 2 : 1,
         ),
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 14,
-            backgroundColor: isSelected ? color : Colors.white24,
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSelected ? Colors.white : color,
+              shape: BoxShape.circle,
+            ),
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.black : Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
+                color: isSelected ? color : Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
               ),
             ),
           ),
@@ -156,16 +159,17 @@ class StoryExportCard extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 14,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Text(
             '%$percent',
-            style: TextStyle(
-              color: isSelected ? color : Colors.white38,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
             ),
           ),
         ],

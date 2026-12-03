@@ -15,8 +15,8 @@ import '../utils/locale_helper.dart';
 import '../utils/server_time_util.dart';
 import '../utils/story_share_util.dart';
 import '../widgets/dilemma_ad_banner.dart';
-import '../widgets/today_view.dart';
 import '../widgets/result_bar.dart';
+import '../widgets/today_view.dart';
 
 class MainDilemmaScreen extends StatefulWidget {
   const MainDilemmaScreen({super.key});
@@ -34,6 +34,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
   late String _yesterdayDate;
 
   bool _isLoading = true;
+  bool _isSubmitting = false;
   bool _hasVotedToday = false;
   String? _userChoice; // 'A' veya 'B'
   int? _myPrediction;
@@ -92,11 +93,11 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
         } else {
           final fallback = await FirebaseFirestore.instance
               .collection('questions')
-              .orderBy(FieldPath.documentId, descending: true)
-              .limit(1)
               .get();
           if (fallback.docs.isNotEmpty) {
-            _questionData = fallback.docs.first.data();
+            final docs = [...fallback.docs]
+              ..sort((a, b) => b.id.compareTo(a.id));
+            _questionData = docs.first.data();
           } else {
             _questionData = FallbackDilemma.defaultQuestion;
           }
@@ -128,6 +129,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
   }
 
   void _onOptionSelected(String choice) {
+    if (_isSubmitting) return;
     HapticFeedback.lightImpact();
     setState(() {
       _userChoice = choice;
@@ -136,9 +138,10 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
   }
 
   Future<void> _submitVoteAndPrediction() async {
+    if (_isSubmitting || _userChoice == null) return;
     HapticFeedback.heavyImpact();
     setState(() {
-      _isLoading = true;
+      _isSubmitting = true;
     });
 
     try {
@@ -164,13 +167,13 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           _hasVotedToday = true;
           _myPrediction = predicted;
           _showPredictionSlider = false;
-          _isLoading = false;
+          _isSubmitting = false;
         });
         if (Firebase.apps.isNotEmpty) _loadStreak();
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
         );
@@ -179,6 +182,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
   }
 
   void _showYesterdayScoreDialog(Map<String, dynamic> result) {
+    final brightness = Theme.of(context).brightness;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -189,10 +193,10 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           children: [
             Text(
               '+${result['earned_score']} puan',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 40,
                 fontWeight: FontWeight.w900,
-                color: AppColors.gold,
+                color: AppColors.goldFor(brightness),
               ),
             ),
             const SizedBox(height: 6),
@@ -203,9 +207,9 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           ],
         ),
         actions: [
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tamam'),
+            child: const Text('Harika'),
           ),
         ],
       ),
@@ -214,7 +218,6 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -241,6 +244,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           hasVoted: _hasVotedToday,
           userChoice: _userChoice,
           showPrediction: _showPredictionSlider,
+          isSubmitting: _isSubmitting,
           predictedValue: _predictedPercentA,
           onSelect: _onOptionSelected,
           onPredict: (v) => setState(() => _predictedPercentA = v),

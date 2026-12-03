@@ -26,14 +26,113 @@ class ArchiveList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
+    final brightness = Theme.of(context).brightness;
+
+    final total = items.length;
+    final countA = items.where((e) => e.choice == 'A').length;
+    final countB = total - countA;
+    final pctA = total > 0 ? ((countA / total) * 100).round() : 50;
+    final totalScore = items.fold<int>(
+      0,
+      (sum, e) => sum + (e.score?.toInt() ?? 0),
+    );
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemCount: items.length + 1,
+      separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 16 : 10),
       itemBuilder: (context, i) {
-        final it = items[i];
-        final color = AppColors.choice(it.choice);
+        if (i == 0) {
+          return Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: s.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '$total karar',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (totalScore > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          '+$totalScore puan',
+                          style: TextStyle(
+                            color: AppColors.goldFor(brightness),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: SizedBox(
+                    height: 8,
+                    child: Row(
+                      children: [
+                        if (countA > 0)
+                          Expanded(
+                            flex: countA,
+                            child: Container(color: AppColors.a),
+                          ),
+                        if (countA > 0 && countB > 0)
+                          Container(width: 2, color: s.surface),
+                        if (countB > 0)
+                          Expanded(
+                            flex: countB,
+                            child: Container(color: AppColors.b),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '%$pctA A ($countA)',
+                      style: const TextStyle(
+                        color: AppColors.a,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      '%${100 - pctA} B ($countB)',
+                      style: const TextStyle(
+                        color: AppColors.b,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
+
+        final it = items[i - 1];
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -48,7 +147,7 @@ class ArchiveList extends StatelessWidget {
                 height: 46,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: color,
+                  gradient: AppColors.choiceGradient(it.choice),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
@@ -68,49 +167,56 @@ class ArchiveList extends StatelessWidget {
                     Text(
                       formatDayLabel(it.date),
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 15.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      it.predictedA == null
-                          ? ''
-                          : 'Tahminin %${it.predictedA} A',
-                      style: TextStyle(
-                        color: s.onSurfaceVariant,
-                        fontSize: 13,
+                    if (it.predictedA != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        'Tahminin %${it.predictedA} A',
+                        style: TextStyle(
+                          color: s.onSurfaceVariant,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
               if (it.score != null)
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.18),
+                    color: AppColors.gold.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     '+${it.score}',
                     style: TextStyle(
-                      color: Theme.of(context).brightness == Brightness.light
-                          ? const Color(0xFF9A6A00)
-                          : AppColors.gold,
-                      fontSize: 15,
+                      color: AppColors.goldFor(brightness),
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 )
               else
-                Text(
-                  'Bekliyor',
-                  style: TextStyle(
-                    color: s.onSurfaceVariant,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: s.surfaceContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Bekliyor',
+                    style: TextStyle(
+                      color: s.onSurfaceVariant,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
@@ -144,11 +250,12 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 84,
-              height: 84,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
-                color: s.surfaceContainerHigh,
+                color: s.surfaceContainerLow,
                 shape: BoxShape.circle,
+                border: Border.all(color: s.outlineVariant, width: 1.5),
               ),
               child: Icon(icon, size: 38, color: s.onSurfaceVariant),
             ),
@@ -156,7 +263,11 @@ class EmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.3,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -165,7 +276,7 @@ class EmptyState extends StatelessWidget {
               style: TextStyle(
                 color: s.onSurfaceVariant,
                 fontSize: 15,
-                height: 1.35,
+                height: 1.38,
               ),
             ),
           ],

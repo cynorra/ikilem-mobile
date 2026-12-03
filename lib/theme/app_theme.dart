@@ -1,13 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// İkilem renk sistemi.
 /// İki zıt taraf (A / B) uygulamanın kimliği: her yerde aynı iki renk.
 class AppColors {
   static const a = Color(0xFFF2542D); // A tarafı: kızıl turuncu
+  static const aDeep = Color(0xFFD9381E);
   static const b = Color(0xFF2F5BFF); // B tarafı: kobalt
+  static const bDeep = Color(0xFF1D3ED8);
   static const gold = Color(0xFFF5B83D); // seri ve puan
+  static const goldDeep = Color(0xFFB47800); // açık temada okunabilir altın
+  static const success = Color(0xFF16A34A);
 
   static Color choice(String c) => c == 'A' ? a : b;
+
+  static LinearGradient choiceGradient(String c) => LinearGradient(
+        colors: c == 'A' ? const [a, aDeep] : const [b, bDeep],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+
+  static Color goldFor(Brightness brightness) =>
+      brightness == Brightness.light ? goldDeep : gold;
+}
+
+/// Uygulama tema modu yöneticisi (Sistem / Açık / Koyu).
+class ThemeController extends ValueNotifier<ThemeMode> {
+  static const _prefKey = 'app_theme_mode';
+
+  ThemeController._() : super(ThemeMode.system);
+
+  static final ThemeController instance = ThemeController._();
+
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_prefKey);
+      value = switch (saved) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      };
+    } catch (_) {
+      // Varsayılan sistem teması ile devam et.
+    }
+  }
+
+  Future<void> setMode(ThemeMode mode) async {
+    if (value == mode) return;
+    value = mode;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = switch (mode) {
+        ThemeMode.light => 'light',
+        ThemeMode.dark => 'dark',
+        ThemeMode.system => 'system',
+      };
+      await prefs.setString(_prefKey, raw);
+    } catch (_) {
+      // Tercih kaydedilemese bile mevcut oturumda uygulanır.
+    }
+  }
 }
 
 class AppTheme {
@@ -85,7 +138,8 @@ class AppTheme {
         indicatorColor: s.surfaceContainerHighest,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        height: 68,
+        height: 66,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (st) => TextStyle(
             fontSize: 12,
@@ -99,7 +153,7 @@ class AppTheme {
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (st) => IconThemeData(
-            size: 24,
+            size: 23,
             color: st.contains(WidgetState.selected)
                 ? s.onSurface
                 : s.onSurfaceVariant,
@@ -135,6 +189,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: s.surfaceContainer,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,

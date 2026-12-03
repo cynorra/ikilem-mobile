@@ -115,11 +115,13 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
         content: const Text('İstersen aynı kodla tekrar katılabilirsin.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Ayrıl')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ayrıl'),
+          ),
         ],
       ),
     );
@@ -137,13 +139,13 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     required String confirm,
     bool askLobbyName = false,
     bool askCode = false,
-  }) {
+  }) async {
     final nameCtrl = TextEditingController(text: _playerName);
     final lobbyCtrl = TextEditingController();
     final codeCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
-    return showDialog<_LobbyForm>(
+    final result = await showDialog<_LobbyForm>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
@@ -153,18 +155,24 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (askLobbyName)
+                if (askLobbyName) ...[
                   TextFormField(
                     controller: lobbyCtrl,
+                    autofocus: true,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(labelText: 'Lobi adı'),
                     maxLength: 30,
                     textCapitalization: TextCapitalization.sentences,
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Bir ad yaz' : null,
                   ),
-                if (askCode)
+                  const SizedBox(height: 8),
+                ],
+                if (askCode) ...[
                   TextFormField(
                     controller: codeCtrl,
+                    autofocus: true,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(labelText: 'Lobi kodu'),
                     maxLength: 6,
                     textCapitalization: TextCapitalization.characters,
@@ -172,10 +180,14 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
                         ? '6 haneli kodu gir'
                         : null,
                   ),
+                  const SizedBox(height: 8),
+                ],
                 TextFormField(
                   controller: nameCtrl,
+                  textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
-                      labelText: 'Arkadaşların seni nasıl görsün?'),
+                    labelText: 'Arkadaşların seni nasıl görsün?',
+                  ),
                   maxLength: 20,
                   textCapitalization: TextCapitalization.words,
                   validator: (v) =>
@@ -187,8 +199,9 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
             onPressed: () {
               if (!formKey.currentState!.validate()) return;
@@ -207,6 +220,11 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
         ],
       ),
     );
+
+    nameCtrl.dispose();
+    lobbyCtrl.dispose();
+    codeCtrl.dispose();
+    return result;
   }
 
   @override

@@ -36,7 +36,7 @@ class LobbyScreen extends StatelessWidget {
         actions: [
           if (onLeave != null)
             IconButton(
-              icon: const Icon(Icons.logout),
+              icon: const Icon(Icons.logout_rounded),
               tooltip: 'Lobiden ayrıl',
               onPressed: onLeave,
             ),
@@ -64,11 +64,13 @@ class LobbyScreen extends StatelessWidget {
                   return const EmptyState(
                     icon: Icons.search_off,
                     title: 'Lobi bulunamadı',
-                    message: 'Bu kodla aktif bir lobi yok. Ayrılıp yeniden katılmayı dene.',
+                    message:
+                        'Bu kodla aktif bir lobi yok. Ayrılıp yeniden katılmayı dene.',
                   );
                 }
 
                 final data = snapshot.data!.data() as Map<String, dynamic>;
+                final lobbyName = data['name']?.toString();
                 final members =
                     (data['members'] as Map<String, dynamic>?) ?? {};
 
@@ -84,13 +86,16 @@ class LobbyScreen extends StatelessWidget {
 
                 return LobbyRoom(
                   code: lobbyCode,
+                  lobbyName: lobbyName,
                   members: list,
                   onShare: _share,
                   onNudge: (name) {
                     HapticFeedback.lightImpact();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('$name dürtüldü')),
-                    );
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(content: Text('$name dürtüldü')),
+                      );
                   },
                 );
               },

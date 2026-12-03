@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
-/// Tek bir seçenek kartı: tüm genişliği kaplayan, taraf renginde büyük kart.
-class ChoiceCard extends StatelessWidget {
+/// Tek bir seçenek kartı: taraf renginde, basma animasyonlu, responsive büyük kart.
+class ChoiceCard extends StatefulWidget {
   final String label; // 'A' veya 'B'
   final String text;
   final bool selected;
@@ -20,94 +21,158 @@ class ChoiceCard extends StatelessWidget {
   });
 
   @override
+  State<ChoiceCard> createState() => _ChoiceCardState();
+}
+
+class _ChoiceCardState extends State<ChoiceCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final color = AppColors.choice(label);
+    final color = AppColors.choice(widget.label);
+    final s = Theme.of(context).colorScheme;
+
     return GestureDetector(
-      onTap: onTap,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: dimmed ? 0.45 : 1,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: selected
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Colors.transparent,
-              width: 3,
-            ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(25),
-            child: Stack(
-              children: [
-                // Dev harf: dekoratif filigran
-                Positioned(
-                  right: -8,
-                  bottom: -34,
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 170,
-                      height: 1,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white.withValues(alpha: 0.14),
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  color: color,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            if (selected)
-                              const Icon(Icons.check_circle,
-                                  color: Colors.white, size: 28),
-                          ],
-                        ),
-                        const Spacer(),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: Text(
-                              text,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                height: 1.2,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+      onTapDown: widget.onTap != null ? (_) => setState(() => _pressed = true) : null,
+      onTapUp: widget.onTap != null ? (_) => setState(() => _pressed = false) : null,
+      onTapCancel: widget.onTap != null ? () => setState(() => _pressed = false) : null,
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.975 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOutCubic,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 220),
+          opacity: widget.dimmed ? 0.42 : 1.0,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              gradient: AppColors.choiceGradient(widget.label),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: widget.selected
+                    ? s.onSurface
+                    : Colors.white.withValues(alpha: 0.14),
+                width: widget.selected ? 3 : 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: widget.selected ? 0.34 : 0.16),
+                  blurRadius: widget.selected ? 22 : 14,
+                  offset: const Offset(0, 8),
                 ),
               ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxHeight < 145;
+                  final padV = compact ? 12.0 : 20.0;
+                  final padH = compact ? 16.0 : 22.0;
+                  final fontSize = compact ? 17.0 : 22.0;
+                  final watermarkSize = compact ? 115.0 : 170.0;
+
+                  return Stack(
+                    children: [
+                      // Dev harf: dekoratif filigran
+                      Positioned(
+                        right: -8,
+                        bottom: compact ? -24 : -34,
+                        child: Text(
+                          widget.label,
+                          style: TextStyle(
+                            fontSize: watermarkSize,
+                            height: 1,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white.withValues(alpha: 0.13),
+                          ),
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(padH, padV, padH, padV),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: compact ? 28 : 34,
+                                    height: compact ? 28 : 34,
+                                    alignment: Alignment.center,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      widget.label,
+                                      style: TextStyle(
+                                        color: color,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: compact ? 14 : 16,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 180),
+                                    child: widget.selected
+                                        ? Container(
+                                            key: const ValueKey('selected'),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(20),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.check_rounded,
+                                                    color: color, size: 16),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'SEÇİLDİ',
+                                                  style: TextStyle(
+                                                    color: color,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w900,
+                                                    letterSpacing: 0.5,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Flexible(
+                                child: SingleChildScrollView(
+                                  child: Text(
+                                    widget.text,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: fontSize,
+                                      height: 1.2,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.3,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -119,12 +184,16 @@ class ChoiceCard extends StatelessWidget {
 /// Seçimden sonra açılan kitle tahmini paneli.
 class PredictionPanel extends StatelessWidget {
   final double value; // A'nın tahmini yüzdesi (0-100)
+  final String? selectedChoice;
+  final bool isSubmitting;
   final ValueChanged<double> onChanged;
   final VoidCallback onSubmit;
 
   const PredictionPanel({
     super.key,
     required this.value,
+    this.selectedChoice,
+    this.isSubmitting = false,
     required this.onChanged,
     required this.onSubmit,
   });
@@ -133,48 +202,96 @@ class PredictionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final a = value.round();
+    final choiceColor =
+        selectedChoice != null ? AppColors.choice(selectedChoice!) : null;
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       decoration: BoxDecoration(
         color: s.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: s.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            'Sence kitle ne seçecek?',
-            style: TextStyle(
-              color: s.onSurfaceVariant,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
-              Text('%$a',
-                  style: const TextStyle(
-                      color: AppColors.a,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900)),
-              const Text(' A',
+              Expanded(
+                child: Text(
+                  'Sence kitle ne seçecek?',
                   style: TextStyle(
-                      color: AppColors.a,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800)),
+                    color: s.onSurfaceVariant,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (selectedChoice != null && choiceColor != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: choiceColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Tarafın: $selectedChoice',
+                    style: TextStyle(
+                      color: choiceColor,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                '%$a',
+                style: const TextStyle(
+                  color: AppColors.a,
+                  fontSize: 28,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.8,
+                ),
+              ),
+              const Text(
+                ' A',
+                style: TextStyle(
+                  color: AppColors.a,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const Spacer(),
-              const Text('B ',
-                  style: TextStyle(
-                      color: AppColors.b,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800)),
-              Text('%${100 - a}',
-                  style: const TextStyle(
-                      color: AppColors.b,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900)),
+              const Text(
+                'B ',
+                style: TextStyle(
+                  color: AppColors.b,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                '%${100 - a}',
+                style: const TextStyle(
+                  color: AppColors.b,
+                  fontSize: 28,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.8,
+                ),
+              ),
             ],
           ),
           SliderTheme(
@@ -183,10 +300,10 @@ class PredictionPanel extends StatelessWidget {
               activeTrackColor: AppColors.a,
               inactiveTrackColor: AppColors.b,
               thumbColor: Colors.white,
-              overlayColor: Colors.white.withValues(alpha: 0.12),
+              overlayColor: s.onSurface.withValues(alpha: 0.10),
               thumbShape: const RoundSliderThumbShape(
                 enabledThumbRadius: 13,
-                elevation: 3,
+                elevation: 4,
               ),
               trackShape: const RoundedRectSliderTrackShape(),
             ),
@@ -195,13 +312,42 @@ class PredictionPanel extends StatelessWidget {
               min: 0,
               max: 100,
               divisions: 100,
-              onChanged: onChanged,
+              onChanged: isSubmitting
+                  ? null
+                  : (v) {
+                      if ((v.round() % 5 == 0) && v.round() != a) {
+                        HapticFeedback.selectionClick();
+                      }
+                      onChanged(v);
+                    },
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           FilledButton(
-            onPressed: onSubmit,
-            child: const Text('Kararımı kilitle'),
+            onPressed: isSubmitting ? null : onSubmit,
+            child: isSubmitting
+                ? SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: s.onPrimary,
+                    ),
+                  )
+                : const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.lock_rounded, size: 18),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Kararımı kilitle',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -209,7 +355,7 @@ class PredictionPanel extends StatelessWidget {
   }
 }
 
-/// Oy sonrası sonuç: kartlar, kitle yüzdesine göre yüksekliğini alır.
+/// Oy sonrası sonuç: kartlar, kitle yüzdesine göre yüksekliğini (yatayda genişliğini) alır.
 class ResultPanel extends StatelessWidget {
   final String optionA;
   final String optionB;
@@ -231,60 +377,111 @@ class ResultPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
+    final brightness = Theme.of(context).brightness;
     final percentB = 100 - percentA;
     // Çok küçük bir taraf bile okunabilir kalsın.
-    final fa = percentA.clamp(22, 78);
+    final fa = percentA.clamp(24, 76);
     final fb = 100 - fa;
+    final delta = predictedA != null ? (predictedA! - percentA).abs() : null;
+
+    final cardA = _ResultCard(
+      label: 'A',
+      text: optionA,
+      percent: percentA,
+      mine: userChoice == 'A',
+    );
+    final cardB = _ResultCard(
+      label: 'B',
+      text: optionB,
+      percent: percentB,
+      mine: userChoice == 'B',
+    );
 
     return Column(
       children: [
         Expanded(
-          child: Column(
-            children: [
-              Expanded(
-                flex: fa,
-                child: _ResultCard(
-                  label: 'A',
-                  text: optionA,
-                  percent: percentA,
-                  mine: userChoice == 'A',
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                flex: fb,
-                child: _ResultCard(
-                  label: 'B',
-                  text: optionB,
-                  percent: percentB,
-                  mine: userChoice == 'B',
-                ),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final useRow = constraints.maxWidth > constraints.maxHeight &&
+                  constraints.maxWidth >= 520;
+              if (useRow) {
+                return Row(
+                  children: [
+                    Expanded(flex: fa, child: cardA),
+                    const SizedBox(width: 12),
+                    Expanded(flex: fb, child: cardB),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  Expanded(flex: fa, child: cardA),
+                  const SizedBox(height: 12),
+                  Expanded(flex: fb, child: cardB),
+                ],
+              );
+            },
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Icon(Icons.groups_2_outlined, size: 18, color: s.onSurfaceVariant),
-            const SizedBox(width: 6),
-            Text(
-              totalVotes == 1 ? '1 kişi oy verdi' : '$totalVotes kişi oy verdi',
-              style: TextStyle(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: s.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: s.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.groups_2_outlined, size: 18, color: s.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Text(
+                totalVotes == 0
+                    ? 'İlk oylar toplanıyor'
+                    : totalVotes == 1
+                        ? '1 kişi oy verdi'
+                        : '$totalVotes kişi oy verdi',
+                style: TextStyle(
                   color: s.onSurfaceVariant,
                   fontSize: 13,
-                  fontWeight: FontWeight.w600),
-            ),
-            const Spacer(),
-            if (predictedA != null)
-              Text(
-                'Tahminin %$predictedA A',
-                style: TextStyle(
-                    color: s.onSurfaceVariant,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600),
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-          ],
+              const Spacer(),
+              if (predictedA != null) ...[
+                Text(
+                  'Tahminin %$predictedA A',
+                  style: TextStyle(
+                    color: s.onSurface,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (delta != null && totalVotes > 0) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (delta <= 5 ? AppColors.success : AppColors.gold)
+                          .withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      delta == 0 ? 'Tam isabet!' : '±%$delta',
+                      style: TextStyle(
+                        color: delta <= 5
+                            ? AppColors.success
+                            : AppColors.goldFor(brightness),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
         ),
       ],
     );
@@ -307,77 +504,134 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppColors.choice(label);
+    final s = Theme.of(context).colorScheme;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 500),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: color,
+        gradient: AppColors.choiceGradient(label),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
-          color: mine
-              ? Theme.of(context).colorScheme.onSurface
-              : Colors.transparent,
-          width: 3,
+          color: mine ? s.onSurface : Colors.white.withValues(alpha: 0.14),
+          width: mine ? 3 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: mine ? 0.30 : 0.14),
+            blurRadius: mine ? 20 : 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
-      child: LayoutBuilder(
-        builder: (context, c) => SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: c.maxHeight),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final veryCompact = c.maxHeight < 108 || c.maxWidth < 190;
+            final compact = c.maxHeight < 145 || c.maxWidth < 250;
+            final percentSize = veryCompact
+                ? 30.0
+                : compact
+                    ? 38.0
+                    : 50.0;
+            final textSize = veryCompact ? 13.5 : 16.0;
+
+            return Stack(
               children: [
-                Row(
-                  children: [
-                    Text(
-                      '%$percent',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 52,
-                        height: 1,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1.5,
-                      ),
+                Positioned(
+                  right: -10,
+                  bottom: compact ? -22 : -34,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: compact ? 100 : 155,
+                      height: 1,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white.withValues(alpha: 0.11),
                     ),
-                    const Spacer(),
-                    if (mine)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      veryCompact ? 14 : 20,
+                      veryCompact ? 10 : 16,
+                      veryCompact ? 14 : 20,
+                      veryCompact ? 10 : 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: TweenAnimationBuilder<int>(
+                                  tween: IntTween(begin: 0, end: percent),
+                                  duration: const Duration(milliseconds: 650),
+                                  curve: Curves.easeOutCubic,
+                                  builder: (context, animatedPercent, _) => Text(
+                                    '%$animatedPercent',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: percentSize,
+                                      height: 1,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (mine) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  veryCompact ? 'SEÇİMİN' : 'SENİN SEÇİMİN',
+                                  style: TextStyle(
+                                    color: color,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                        child: Text(
-                          'SENİN SEÇİMİN',
-                          style: TextStyle(
-                            color: color,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.6,
+                        const SizedBox(height: 6),
+                        Flexible(
+                          child: Text(
+                            text,
+                            maxLines: veryCompact ? 2 : 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: textSize,
+                              height: 1.22,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  text,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    height: 1.25,
-                    fontWeight: FontWeight.w700,
+                      ],
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

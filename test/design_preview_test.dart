@@ -2,7 +2,6 @@
 // Çalıştırma: flutter test test/design_preview_test.dart
 // Çıktı klasörü: PREVIEW_DIR ortam değişkeni (yoksa build/preview).
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dilemma/theme/app_theme.dart';

@@ -31,8 +31,6 @@ class ArchiveScreen extends StatelessWidget {
                   .collection('user_history')
                   .doc(uid)
                   .collection('votes')
-                  .orderBy(FieldPath.documentId, descending: true)
-                  .limit(30)
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
@@ -55,7 +53,10 @@ class ArchiveScreen extends StatelessWidget {
                   );
                 }
 
-                final items = snapshot.data!.docs.map((d) {
+                final docs = [...snapshot.data!.docs]
+                  ..sort((a, b) => b.id.compareTo(a.id));
+
+                final items = docs.take(30).map((d) {
                   final v = d.data() as Map<String, dynamic>;
                   return ArchiveItem(
                     date: d.id,
