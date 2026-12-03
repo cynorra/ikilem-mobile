@@ -37,11 +37,12 @@ class PerformanceMonitor {
 
   static void _onFrameTimings(List<FrameTiming> timings) {
     for (final timing in timings) {
-      final totalMs = timing.totalSpan.inMilliseconds;
-      if (totalMs >= severeStallThresholdMs) {
+      final workMs =
+          timing.buildDuration.inMilliseconds + timing.rasterDuration.inMilliseconds;
+      if (workMs >= severeStallThresholdMs) {
         _stallCount++;
         final msg =
-            'ANR_RISK: severe UI frame stall ${totalMs}ms '
+            'ANR_RISK: severe UI frame stall ${workMs}ms '
             '(build=${timing.buildDuration.inMilliseconds}ms, '
             'raster=${timing.rasterDuration.inMilliseconds}ms, '
             'count=$_stallCount)';

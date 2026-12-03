@@ -146,97 +146,17 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     required String confirm,
     bool askLobbyName = false,
     bool askCode = false,
-  }) async {
-    final l10n = AppLocalizations.of(context);
-    final nameCtrl = TextEditingController(text: _playerName);
-    final lobbyCtrl = TextEditingController();
-    final codeCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final result = await showPremiumDialog<_LobbyForm>(
+  }) {
+    return showPremiumDialog<_LobbyForm>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (askLobbyName) ...[
-                  TextFormField(
-                    controller: lobbyCtrl,
-                    autofocus: true,
-                    textInputAction: TextInputAction.next,
-                    decoration:
-                        InputDecoration(labelText: l10n.lobbyNameLabel),
-                    maxLength: 30,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? l10n.lobbyNameError
-                        : null,
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                if (askCode) ...[
-                  TextFormField(
-                    controller: codeCtrl,
-                    autofocus: true,
-                    textInputAction: TextInputAction.next,
-                    decoration:
-                        InputDecoration(labelText: l10n.lobbyCodeFieldLabel),
-                    maxLength: 6,
-                    textCapitalization: TextCapitalization.characters,
-                    validator: (v) => (v == null || v.trim().length != 6)
-                        ? l10n.lobbyCodeError
-                        : null,
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                TextFormField(
-                  controller: nameCtrl,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: l10n.displayNameLabel,
-                  ),
-                  maxLength: 20,
-                  textCapitalization: TextCapitalization.words,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? l10n.displayNameError
-                      : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (!formKey.currentState!.validate()) return;
-              HapticFeedback.lightImpact();
-              Navigator.pop(
-                ctx,
-                _LobbyForm(
-                  name: nameCtrl.text.trim(),
-                  lobbyName: lobbyCtrl.text.trim(),
-                  code: codeCtrl.text.trim(),
-                ),
-              );
-            },
-            child: Text(confirm),
-          ),
-        ],
+      builder: (ctx) => _LobbyFormDialog(
+        title: title,
+        confirm: confirm,
+        initialName: _playerName,
+        askLobbyName: askLobbyName,
+        askCode: askCode,
       ),
     );
-
-    nameCtrl.dispose();
-    lobbyCtrl.dispose();
-    codeCtrl.dispose();
-    return result;
   }
 
   @override
@@ -281,6 +201,128 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
           onJoin: _busy ? null : _join,
         ),
       ),
+    );
+  }
+}
+
+class _LobbyFormDialog extends StatefulWidget {
+  final String title;
+  final String confirm;
+  final String initialName;
+  final bool askLobbyName;
+  final bool askCode;
+
+  const _LobbyFormDialog({
+    required this.title,
+    required this.confirm,
+    required this.initialName,
+    required this.askLobbyName,
+    required this.askCode,
+  });
+
+  @override
+  State<_LobbyFormDialog> createState() => _LobbyFormDialogState();
+}
+
+class _LobbyFormDialogState extends State<_LobbyFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _lobbyCtrl;
+  late final TextEditingController _codeCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.initialName);
+    _lobbyCtrl = TextEditingController();
+    _codeCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _lobbyCtrl.dispose();
+    _codeCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.askLobbyName) ...[
+                TextFormField(
+                  controller: _lobbyCtrl,
+                  autofocus: true,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(labelText: l10n.lobbyNameLabel),
+                  maxLength: 30,
+                  textCapitalization: TextCapitalization.sentences,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? l10n.lobbyNameError
+                      : null,
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (widget.askCode) ...[
+                TextFormField(
+                  controller: _codeCtrl,
+                  autofocus: true,
+                  textInputAction: TextInputAction.next,
+                  decoration:
+                      InputDecoration(labelText: l10n.lobbyCodeFieldLabel),
+                  maxLength: 6,
+                  textCapitalization: TextCapitalization.characters,
+                  validator: (v) => (v == null || v.trim().length != 6)
+                      ? l10n.lobbyCodeError
+                      : null,
+                ),
+                const SizedBox(height: 8),
+              ],
+              TextFormField(
+                controller: _nameCtrl,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: l10n.displayNameLabel,
+                ),
+                maxLength: 20,
+                textCapitalization: TextCapitalization.words,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.displayNameError
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) return;
+            HapticFeedback.lightImpact();
+            Navigator.pop(
+              context,
+              _LobbyForm(
+                name: _nameCtrl.text.trim(),
+                lobbyName: _lobbyCtrl.text.trim(),
+                code: _codeCtrl.text.trim(),
+              ),
+            );
+          },
+          child: Text(widget.confirm),
+        ),
+      ],
     );
   }
 }

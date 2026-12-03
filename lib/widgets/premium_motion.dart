@@ -523,18 +523,18 @@ Future<T?> showPremiumDialog<T>({
         curve: Curves.easeOutBack,
         reverseCurve: Curves.easeInCubic,
       );
+      final sigma = (6 * animation.value).clamp(0.0, 6.0);
+      final content = FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.90, end: 1.0).animate(curved),
+          child: child,
+        ),
+      );
+      if (sigma < 0.05) return content;
       return BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: 6 * animation.value,
-          sigmaY: 6 * animation.value,
-        ),
-        child: FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.90, end: 1.0).animate(curved),
-            child: child,
-          ),
-        ),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        child: content,
       );
     },
   );
