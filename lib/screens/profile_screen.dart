@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/account_deletion_service.dart';
 import '../widgets/profile_content.dart';
 
@@ -10,24 +11,23 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _confirmAndResetData(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Verilerini sıfırla'),
-        content: const Text(
-          'Tüm oy geçmişin, serin ve profil verilerin kalıcı olarak silinecek. Bu işlem geri alınamaz.',
-        ),
+        title: Text(l10n.resetDataTitle),
+        content: Text(l10n.resetDataMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            child: const Text('Sil ve sıfırla'),
+            child: Text(l10n.resetDataConfirm),
           ),
         ],
       ),
@@ -37,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
       await AccountDeletionService.deleteEntireUserData();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Hesap ve veriler sıfırlandı.')),
+          SnackBar(content: Text(l10n.resetDataDone)),
         );
       }
     }
@@ -45,12 +45,13 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final uid = Firebase.apps.isEmpty
         ? null
         : FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(title: Text(l10n.profileTitle)),
       body: uid == null
           ? const ProfileContent(
               streak: 0,

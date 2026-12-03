@@ -1,0 +1,357 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Uygulama dil yöneticisi (Sistem / Türkçe / English).
+class LocaleController extends ValueNotifier<Locale?> {
+  static const _prefKey = 'app_locale';
+
+  LocaleController._() : super(null);
+
+  static final LocaleController instance = LocaleController._();
+
+  String get effectiveLanguageCode {
+    final chosen = value?.languageCode;
+    if (chosen == 'tr' || chosen == 'en') return chosen!;
+    final sys = ui.PlatformDispatcher.instance.locale.languageCode;
+    return sys == 'tr' ? 'tr' : 'en';
+  }
+
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_prefKey);
+      value = switch (saved) {
+        'tr' => const Locale('tr'),
+        'en' => const Locale('en'),
+        _ => null,
+      };
+    } catch (_) {
+      // Varsayılan sistem dili ile devam et.
+    }
+  }
+
+  Future<void> setLocale(Locale? locale) async {
+    if (value == locale) return;
+    value = locale;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (locale == null) {
+        await prefs.remove(_prefKey);
+      } else {
+        await prefs.setString(_prefKey, locale.languageCode);
+      }
+    } catch (_) {
+      // Mevcut oturumda uygulanır.
+    }
+  }
+}
+
+/// Türkçe & İngilizce tam yerelleştirme sınıfı.
+/// Uygulamada tek bir hardcoded UI metni bırakmaz.
+class AppLocalizations {
+  final Locale locale;
+
+  const AppLocalizations(this.locale);
+
+  bool get isTr => locale.languageCode == 'tr';
+  String get languageCode => isTr ? 'tr' : 'en';
+
+  static const supportedLocales = [Locale('tr'), Locale('en')];
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  static AppLocalizations of(BuildContext context) {
+    final loc = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    if (loc != null) return loc;
+    final code = LocaleController.instance.effectiveLanguageCode;
+    return AppLocalizations(Locale(code));
+  }
+
+  static AppLocalizations current() =>
+      AppLocalizations(Locale(LocaleController.instance.effectiveLanguageCode));
+
+  // App & Navigation
+  String get appTitle => isTr ? 'İkilem' : 'Dilemma';
+  String get navToday => isTr ? 'Bugün' : 'Today';
+  String get navLobby => isTr ? 'Lobi' : 'Lobby';
+  String get navArchive => isTr ? 'Arşiv' : 'Archive';
+  String get navProfile => isTr ? 'Profil' : 'Profile';
+
+  // Common
+  String get cancel => isTr ? 'Vazgeç' : 'Cancel';
+  String get ok => isTr ? 'Tamam' : 'OK';
+  String get great => isTr ? 'Harika' : 'Awesome';
+  String get retry => isTr ? 'Tekrar dene' : 'Try again';
+  String get vsBadge => 'VS';
+
+  // Today / Dilemma
+  String get preparingDilemma =>
+      isTr ? 'Bugünün ikilemi hazırlanıyor...' : 'Preparing today\'s dilemma...';
+  String get selectedBadge => isTr ? 'SEÇİLDİ' : 'SELECTED';
+  String get yourChoiceBadge => isTr ? 'SENİN SEÇİMİN' : 'YOUR CHOICE';
+  String get yourChoiceShort => isTr ? 'SEÇİMİN' : 'MINE';
+  String get guessCrowdPrompt =>
+      isTr ? 'Sence kitle ne seçecek?' : 'What will the crowd pick?';
+  String yourSide(String choice) =>
+      isTr ? 'Tarafın: $choice' : 'Your pick: $choice';
+  String get lockDecision => isTr ? 'Kararımı kilitle' : 'Lock my decision';
+  String get shareStoryTooltip =>
+      isTr ? 'Hikayede paylaş' : 'Share as story';
+  String get shareStoryText => isTr
+      ? 'Günün ikileminde ben seçimimi yaptım. Sen hangi taraftasın?'
+      : 'I made my choice in today\'s dilemma. Which side are you on?';
+  String get storyExportBrand => isTr ? 'İKİLEM' : 'DILEMMA';
+  String get storyExportCta => isTr
+      ? 'Sen hangi taraftasın?  •  İkilem'
+      : 'Which side are you on?  •  Dilemma';
+  String get scoreSettlesMidnight => isTr
+      ? "Puanın bu gece 23:59'da netleşir."
+      : 'Your score settles tonight at 23:59.';
+  String get connectForResults => isTr
+      ? 'Sonuçları görmek için internete bağlan.'
+      : 'Connect to the internet to see live results.';
+  String votesCountLabel(int count) {
+    if (count == 0) {
+      return isTr ? 'İlk oylar toplanıyor' : 'Collecting first votes';
+    }
+    if (count == 1) {
+      return isTr ? '1 kişi oy verdi' : '1 person voted';
+    }
+    return isTr ? '$count kişi oy verdi' : '$count people voted';
+  }
+
+  String yourPredictionA(num percent) =>
+      isTr ? 'Tahminin %$percent A' : 'Your guess $percent% A';
+  String get exactHit => isTr ? 'Tam isabet!' : 'Spot on!';
+  String deltaLabel(int delta) => isTr ? '±%$delta' : '±$delta%';
+  String percentFormatted(int p) => isTr ? '%$p' : '$p%';
+
+  // Yesterday Settlement Dialog
+  String get yesterdaySettledTitle =>
+      isTr ? 'Dünün sonucu kesinleşti' : 'Yesterday\'s result is in';
+  String earnedScorePoints(num score) =>
+      isTr ? '+$score puan' : '+$score pts';
+  String predictionDeltaBody(num delta) => isTr
+      ? 'Tahminin kitleden %$delta saptı.'
+      : 'Your prediction was $delta% off from the crowd.';
+
+  // Vote Service Errors
+  String get errNotSignedIn =>
+      isTr ? 'Oturum açık değil.' : 'Not signed in.';
+  String get errAlreadyVoted =>
+      isTr ? 'Bugün zaten oy kullandın.' : 'You already voted today.';
+
+  // Lobby
+  String get lobbyTitle => isTr ? 'Lobi' : 'Lobby';
+  String get lobbyIntroHeadline =>
+      isTr ? 'Arkadaşların ne seçti?' : 'What did your friends pick?';
+  String get lobbyIntroBody => isTr
+      ? 'Bir lobi kur, kodu paylaş. Herkes aynı ikilemi çözsün, kimin hangi tarafta olduğunu birlikte gör.'
+      : 'Create a lobby and share the code. Solve the same daily dilemma and see which side everyone picks.';
+  String get lobbyChipCode => isTr ? '6 haneli kod' : '6-char code';
+  String get lobbyChipLive => isTr ? 'Canlı sonuç' : 'Live split';
+  String get lobbyChipNudge => isTr ? 'Dürt' : 'Nudge';
+  String get createLobby => isTr ? 'Lobi kur' : 'Create lobby';
+  String get joinByCode => isTr ? 'Koda katıl' : 'Join by code';
+  String get createAction => isTr ? 'Kur' : 'Create';
+  String get joinAction => isTr ? 'Katıl' : 'Join';
+  String get leaveLobbyTooltip => isTr ? 'Lobiden ayrıl' : 'Leave lobby';
+  String get leaveLobbyTitle => isTr
+      ? 'Lobiden ayrılmak istiyor musun?'
+      : 'Leave this lobby?';
+  String get leaveLobbyMessage => isTr
+      ? 'İstersen aynı kodla tekrar katılabilirsin.'
+      : 'You can rejoin anytime using the same code.';
+  String get leaveAction => isTr ? 'Ayrıl' : 'Leave';
+  String get lobbyNameLabel => isTr ? 'Lobi adı' : 'Lobby name';
+  String get lobbyNameError => isTr ? 'Bir ad yaz' : 'Enter a name';
+  String get lobbyCodeFieldLabel => isTr ? 'Lobi kodu' : 'Lobby code';
+  String get lobbyCodeError =>
+      isTr ? '6 haneli kodu gir' : 'Enter the 6-character code';
+  String get displayNameLabel => isTr
+      ? 'Arkadaşların seni nasıl görsün?'
+      : 'How should friends see you?';
+  String get displayNameError => isTr ? 'Bir isim yaz' : 'Enter your name';
+  String get lobbyCodeCardLabel => isTr ? 'LOBİ KODU' : 'LOBBY CODE';
+  String get copyCodeTooltip => isTr ? 'Kodu kopyala' : 'Copy code';
+  String get shareCodeTooltip => isTr ? 'Kodu paylaş' : 'Share code';
+  String get lobbyCodeCopied =>
+      isTr ? 'Lobi kodu kopyalandı' : 'Lobby code copied';
+  String lobbyShareMessage(String code) => isTr
+      ? 'Günün ikileminde taraf seç, bana katıl! İkilem lobi kodum: $code'
+      : 'Pick a side in today\'s dilemma and join me! My Dilemma lobby code: $code';
+  String get lobbySplitLabel => isTr ? 'LOBİ DAĞILIMI' : 'LOBBY SPLIT';
+  String get membersLabel => isTr ? 'Üyeler' : 'Members';
+  String votedProgress(int voted, int total) =>
+      isTr ? '$voted / $total oy verdi' : '$voted / $total voted';
+  String memberPickedSide(String choice) =>
+      isTr ? '$choice tarafını seçti' : 'Picked side $choice';
+  String get memberNotVoted =>
+      isTr ? 'Henüz oy vermedi' : 'Hasn\'t voted yet';
+  String get nudgeAction => isTr ? 'Dürt' : 'Nudge';
+  String nudgedSnack(String name) =>
+      isTr ? '$name dürtüldü' : 'Nudged $name';
+  String get unnamedMember => isTr ? 'İsimsiz' : 'Anonymous';
+  String get offlineTitle => isTr ? 'Bağlanılamadı' : 'Offline';
+  String get lobbyOfflineMessage => isTr
+      ? 'Lobi için internet bağlantısı gerekiyor. Birazdan tekrar dene.'
+      : 'An internet connection is required for lobbies. Please try again.';
+  String get lobbyNotFoundTitle =>
+      isTr ? 'Lobi bulunamadı' : 'Lobby not found';
+  String get lobbyNotFoundMessage => isTr
+      ? 'Bu kodla aktif bir lobi yok. Ayrılıp yeniden katılmayı dene.'
+      : 'No active lobby with this code. Leave and try joining again.';
+  String get errLobbyCreate => isTr
+      ? 'Lobi kurulamadı. İnternetini kontrol edip tekrar dene.'
+      : 'Could not create lobby. Check your connection and try again.';
+  String get errLobbyNotFound => isTr
+      ? 'Bu kodla bir lobi bulunamadı. Kodu kontrol et.'
+      : 'No lobby found with this code. Check and try again.';
+  String get errLobbyJoin => isTr
+      ? 'Lobiye katılınamadı. İnternetini kontrol edip tekrar dene.'
+      : 'Could not join lobby. Check your connection and try again.';
+
+  // Archive
+  String get archiveTitle => isTr ? 'Arşiv' : 'Archive';
+  String get archiveEmptyTitle =>
+      isTr ? 'Henüz bir kararın yok' : 'No decisions yet';
+  String get archiveEmptyMessage => isTr
+      ? 'Her gün oy verdikçe geçmiş kararların burada birikir.'
+      : 'Your past choices and scores will appear here as you vote daily.';
+  String get archiveErrorTitle =>
+      isTr ? 'Arşiv yüklenemedi' : 'Could not load archive';
+  String get archiveErrorMessage => isTr
+      ? 'İnternetini kontrol edip tekrar dene.'
+      : 'Check your connection and try again.';
+  String decisionsCount(int total) => isTr
+      ? '$total karar'
+      : (total == 1 ? '1 decision' : '$total decisions');
+  String get pendingLabel => isTr ? 'Bekliyor' : 'Pending';
+
+  // Profile
+  String get profileTitle => isTr ? 'Profil' : 'Profile';
+  String get characterSection => isTr ? 'KARAKTERİN' : 'YOUR PERSONA';
+  String get traitAxesSection =>
+      isTr ? 'KARAKTER EKSENLERİ' : 'TRAIT AXES';
+  String get appearanceSection => isTr ? 'GÖRÜNÜM' : 'APPEARANCE';
+  String get languageSection => isTr ? 'DİL' : 'LANGUAGE';
+  String get themeSystem => isTr ? 'Sistem' : 'System';
+  String get themeLight => isTr ? 'Açık' : 'Light';
+  String get themeDark => isTr ? 'Koyu' : 'Dark';
+  String get langSystem => isTr ? 'Sistem' : 'System';
+  String get langTurkish => 'Türkçe';
+  String get langEnglish => 'English';
+  String get dayStreakLabel => isTr ? 'gün seri' : 'day streak';
+  String get totalScoreLabel => isTr ? 'toplam puan' : 'total score';
+  String get balancedLabel => isTr ? 'Dengede' : 'Balanced';
+  String get traitIdealist => isTr ? 'İdealist' : 'Idealist';
+  String get traitPragmatist => isTr ? 'Pragmatist' : 'Pragmatist';
+  String get traitCautious => isTr ? 'Garantici' : 'Cautious';
+  String get traitRiskTaker => isTr ? 'Risk alan' : 'Risk-taker';
+  String get traitCommunal => isTr ? 'Toplumcu' : 'Communal';
+  String get traitIndividualist => isTr ? 'Bireyci' : 'Individualist';
+  String get resetDataButton =>
+      isTr ? 'Verilerimi sıfırla' : 'Reset my data';
+  String get resetDataTitle =>
+      isTr ? 'Verilerini sıfırla' : 'Reset your data';
+  String get resetDataMessage => isTr
+      ? 'Tüm oy geçmişin, serin ve profil verilerin kalıcı olarak silinecek. Bu işlem geri alınamaz.'
+      : 'All your vote history, streak, and profile data will be permanently deleted. This cannot be undone.';
+  String get resetDataConfirm =>
+      isTr ? 'Sil ve sıfırla' : 'Delete & reset';
+  String get resetDataDone => isTr
+      ? 'Hesap ve veriler sıfırlandı.'
+      : 'Account and data have been reset.';
+
+  // Archetypes
+  String archetypeTitle(double pragmatism, double risk, double individualism) {
+    if (risk > 0.3 && pragmatism > 0.2) {
+      return isTr ? 'Stratejik Risk Avcısı' : 'Strategic Risk-Taker';
+    }
+    if (individualism > 0.4) {
+      return isTr ? 'Aykırı Bireyci' : 'Bold Individualist';
+    }
+    if (pragmatism < -0.3) {
+      return isTr ? 'Saf İdealist' : 'Pure Idealist';
+    }
+    return isTr ? 'Dengeli Gözlemci' : 'Balanced Observer';
+  }
+
+  String archetypeSubtitle(
+    double pragmatism,
+    double risk,
+    double individualism,
+  ) {
+    if (risk > 0.3 && pragmatism > 0.2) {
+      return isTr
+          ? 'Hesaplı hamleler yapar, fırsat gördüğünde tereddüt etmez.'
+          : 'Makes calculated moves and never hesitates when opportunity knocks.';
+    }
+    if (individualism > 0.4) {
+      return isTr
+          ? 'Kendi çizgisinden şaşmaz, kalabalığın tersine yürümekten çekinmez.'
+          : 'Stays true to their own path, unafraid to go against the crowd.';
+    }
+    if (pragmatism < -0.3) {
+      return isTr
+          ? 'İlkeleri her şeyin önünde tutar, doğru bildiği yoldan ayrılmaz.'
+          : 'Puts principles above all else and stands by what feels right.';
+    }
+    return isTr
+        ? 'Her iki tarafı da tartar; kararların oylarınla birlikte netleşir.'
+        : 'Weighs both sides carefully; your persona sharpens as you vote.';
+  }
+
+  // Rewarded Streak Recovery
+  String get streakLostTitle =>
+      isTr ? 'Serin bozuldu!' : 'Streak broken!';
+  String streakLostBody(int lostStreak) => isTr
+      ? '$lostStreak günlük serin sona erdi. Kısa bir video izleyerek serini kaldığı yerden devam ettirebilirsin.'
+      : 'Your $lostStreak-day streak ended. Watch a short video to restore it right where you left off.';
+  String get startFresh => isTr ? 'Sıfırdan başla' : 'Start fresh';
+  String get recoverStreakBtn =>
+      isTr ? 'Seriyi kurtar (Video izle)' : 'Restore streak (Watch ad)';
+  String streakRecoveredSnack(int streak) => isTr
+      ? 'Harika! $streak günlük serin başarıyla kurtarıldı!'
+      : 'Awesome! Your $streak-day streak has been restored!';
+
+  // Local Notifications
+  String get notifDailyTitle =>
+      isTr ? 'Bugünün İkilemi Yayında!' : 'Today\'s Dilemma is Live!';
+  String get notifDailyBody => isTr
+      ? 'İnsanların çoğu aynı tarafta birleşti. Sen çoğunlukta mısın?'
+      : 'Most people picked the same side. Are you with the majority?';
+  String get notifDailyChannelName =>
+      isTr ? 'Günlük İkilemler' : 'Daily Dilemmas';
+  String get notifDailyChannelDesc =>
+      isTr ? 'Her gün 12:00 soru bildirimi' : 'Daily 12:00 dilemma alert';
+  String get notifStreakTitle =>
+      isTr ? 'Serin bozulmak üzere!' : 'Your streak is about to expire!';
+  String get notifStreakBody => isTr
+      ? 'Günün sorusu yakında kapanıyor. Serini korumak için 30 saniyen var.'
+      : 'Today\'s question closes soon. Take 30 seconds to keep your streak alive.';
+  String get notifStreakChannelName =>
+      isTr ? 'Seri Hatırlatıcıları' : 'Streak Reminders';
+  String get notifStreakChannelDesc =>
+      isTr ? 'Gece kapanış uyarısı' : 'Evening closing reminder';
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) =>
+      locale.languageCode == 'tr' || locale.languageCode == 'en';
+
+  @override
+  Future<AppLocalizations> load(Locale locale) =>
+      SynchronousFuture<AppLocalizations>(AppLocalizations(locale));
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}

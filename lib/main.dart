@@ -1,29 +1,33 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'l10n/app_localizations.dart';
 import 'screens/archive_screen.dart';
 import 'screens/lobby_hub_screen.dart';
 import 'screens/main_dilemma_screen.dart';
 import 'screens/profile_screen.dart';
+import 'services/backend_health_service.dart';
 import 'services/local_notification_service.dart';
+import 'services/performance_monitor.dart';
 import 'theme/app_theme.dart';
 import 'utils/server_time_util.dart';
+import 'widgets/responsive_container.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Telefon uygulaması: yatay modda kart düzeni bozulmasın.
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  await ThemeController.instance.load();
+
+  await Future.wait([
+    ThemeController.instance.load(),
+    LocaleController.instance.load(),
+  ]);
 
   try {
     await Firebase.initializeApp();
-    // Tüm işlenmeyen Flutter hatalarını otomatik Crashlytics'e gönder
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-
     // Anonim oturum açma (Sıfır onboarding bariyeri - kullanıcı tek dokunuşla içeride)
     if (FirebaseAuth.instance.currentUser == null) {
       await FirebaseAuth.instance.signInAnonymously();
@@ -32,9 +36,12 @@ Future<void> main() async {
     debugPrint('Firebase başlatılamadı (çevrimdışı/demo modu aktif): $e');
   }
 
+  // Crashlytics (Flutter + PlatformDispatcher) ve ANR / jank izleyiciyi başlat
+  PerformanceMonitor.start();
+
   runApp(const DilemmaApp());
 
-  // Reklam ve yerel bildirim kurulumunu ilk kareyi bloklamadan arka planda başlat
+  // Reklam, yerel bildirim ve debug backend sağlık kontrolünü ilk kareyi bloklamadan başlat
   _initBackgroundServices();
 }
 
@@ -51,6 +58,10 @@ Future<void> _initBackgroundServices() async {
   } catch (e) {
     debugPrint('Yerel bildirim başlatma uyarısı: $e');
   }
+
+  if (kDebugMode && Firebase.apps.isNotEmpty) {
+    await BackendHealthService.runSelfTest(ServerTimeUtil.getTodayDateString());
+  }
 }
 
 class DilemmaApp extends StatelessWidget {
@@ -61,13 +72,26 @@ class DilemmaApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeController.instance,
       builder: (context, mode, _) {
-        return MaterialApp(
-          title: 'İkilem',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: mode,
-          home: const BottomNavScaffold(),
+        return ValueListenableBuilder<Locale?>(
+          valueListenable: LocaleController.instance,
+          builder: (context, locale, _) {
+            return MaterialApp(
+              onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: mode,
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: const BottomNavScaffold(),
+            );
+          },
         );
       },
     );
@@ -98,10 +122,24 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
     ];
   }
 
+  void _selectTab(int idx) {
+    if (idx == _currentIndex) return;
+    HapticFeedback.selectionClick();
+    PerformanceMonitor.breadcrumb('nav_tab:$idx');
+    setState(() => _currentIndex = idx);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
+    final isWide = Responsive.isWide(context);
+
+    final body = IndexedStack(
+      index: _currentIndex,
+      children: _screens,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -111,48 +149,87 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
         systemNavigationBarIconBrightness:
             isDark ? Brightness.light : Brightness.dark,
       ),
-      child: Scaffold(
-        body: IndexedStack(
-          index: _currentIndex,
-          children: _screens,
-        ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: s.outlineVariant, width: 1)),
-          ),
-          child: NavigationBar(
-            selectedIndex: _currentIndex,
-            onDestinationSelected: (idx) {
-              if (idx != _currentIndex) {
-                HapticFeedback.selectionClick();
-                setState(() => _currentIndex = idx);
-              }
-            },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.bolt_outlined),
-                selectedIcon: Icon(Icons.bolt),
-                label: 'Bugün',
+      child: isWide
+          ? Scaffold(
+              body: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: s.surfaceContainerLow,
+                      border: Border(
+                        right: BorderSide(color: s.outlineVariant, width: 1),
+                      ),
+                    ),
+                    child: NavigationRail(
+                      backgroundColor: Colors.transparent,
+                      selectedIndex: _currentIndex,
+                      onDestinationSelected: _selectTab,
+                      labelType: NavigationRailLabelType.all,
+                      indicatorColor: s.surfaceContainerHighest,
+                      destinations: [
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.bolt_outlined),
+                          selectedIcon: const Icon(Icons.bolt),
+                          label: Text(l10n.navToday),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.groups_outlined),
+                          selectedIcon: const Icon(Icons.groups),
+                          label: Text(l10n.navLobby),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.history_rounded),
+                          selectedIcon: const Icon(Icons.history_rounded),
+                          label: Text(l10n.navArchive),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.person_outline_rounded),
+                          selectedIcon: const Icon(Icons.person_rounded),
+                          label: Text(l10n.navProfile),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(child: body),
+                ],
               ),
-              NavigationDestination(
-                icon: Icon(Icons.groups_outlined),
-                selectedIcon: Icon(Icons.groups),
-                label: 'Lobi',
+            )
+          : Scaffold(
+              body: body,
+              bottomNavigationBar: Container(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: s.outlineVariant, width: 1),
+                  ),
+                ),
+                child: NavigationBar(
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: _selectTab,
+                  destinations: [
+                    NavigationDestination(
+                      icon: const Icon(Icons.bolt_outlined),
+                      selectedIcon: const Icon(Icons.bolt),
+                      label: l10n.navToday,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.groups_outlined),
+                      selectedIcon: const Icon(Icons.groups),
+                      label: l10n.navLobby,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.history_rounded),
+                      selectedIcon: const Icon(Icons.history_rounded),
+                      label: l10n.navArchive,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.person_outline_rounded),
+                      selectedIcon: const Icon(Icons.person_rounded),
+                      label: l10n.navProfile,
+                    ),
+                  ],
+                ),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.history_rounded),
-                selectedIcon: Icon(Icons.history_rounded),
-                label: 'Arşiv',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Profil',
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }

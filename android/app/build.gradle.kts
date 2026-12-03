@@ -5,14 +5,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Firebase yapılandırması depoda tutulmaz; dosya varsa eklenti devreye girer.
+// Firebase yapılandırması depoda tutulmaz; dosya varsa eklentiler devreye girer.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 android {
     namespace = "com.cynnora.dilemma"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = "27.1.12297006"
 
     compileOptions {
@@ -22,12 +23,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.cynnora.dilemma"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

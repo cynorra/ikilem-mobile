@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'dilemma_widgets.dart';
+import 'responsive_container.dart';
 
 /// "Bugün" ekranının görünümü. Veri ve Firebase bilgisi içermez, sadece çizer.
 class TodayView extends StatelessWidget {
@@ -52,6 +54,7 @@ class TodayView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
 
     final cardA = ChoiceCard(
       label: 'A',
@@ -89,7 +92,7 @@ class TodayView extends StatelessWidget {
             ],
           ),
           child: Text(
-            'VS',
+            l10n.vsBadge,
             style: TextStyle(
               color: s.onSurface,
               fontSize: 12,
@@ -101,197 +104,199 @@ class TodayView extends StatelessWidget {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, outerConstraints) {
-        final isLandscape =
-            outerConstraints.maxWidth > outerConstraints.maxHeight &&
-                outerConstraints.maxWidth >= 520;
+    return ResponsiveContainer(
+      maxWidth: 760,
+      child: LayoutBuilder(
+        builder: (context, outerConstraints) {
+          final isLandscape = Responsive.isLandscape(outerConstraints);
 
-        return Padding(
-          padding: EdgeInsets.fromLTRB(20, isLandscape ? 8 : 12, 20, 12),
-          child: Column(
-            children: [
-              Expanded(
-                child: RepaintBoundary(
-                  key: shareKey,
-                  child: Container(
-                    color: s.surface,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Üst satır: tarih rozeti, seri rozeti, paylaş
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 11, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: s.surfaceContainer,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.a,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  Text(
-                                    dayLabel,
-                                    style: TextStyle(
-                                      color: s.onSurfaceVariant,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Spacer(),
-                            if (streak > 0)
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, isLandscape ? 8 : 12, 20, 12),
+            child: Column(
+              children: [
+                Expanded(
+                  child: RepaintBoundary(
+                    key: shareKey,
+                    child: Container(
+                      color: s.surface,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Üst satır: tarih rozeti, seri rozeti, paylaş
+                          Row(
+                            children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
+                                    horizontal: 11, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: AppColors.gold.withValues(alpha: 0.16),
+                                  color: s.surfaceContainer,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      Icons.local_fire_department_rounded,
-                                      color: AppColors.goldFor(brightness),
-                                      size: 18,
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.a,
+                                        shape: BoxShape.circle,
+                                      ),
                                     ),
-                                    const SizedBox(width: 3),
+                                    const SizedBox(width: 7),
                                     Text(
-                                      '$streak',
+                                      dayLabel,
                                       style: TextStyle(
+                                        color: s.onSurfaceVariant,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Spacer(),
+                              if (streak > 0)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        AppColors.gold.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.local_fire_department_rounded,
                                         color: AppColors.goldFor(brightness),
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w900,
+                                        size: 18,
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        '$streak',
+                                        style: TextStyle(
+                                          color: AppColors.goldFor(brightness),
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            if (hasVoted && onShare != null) ...[
-                              const SizedBox(width: 8),
-                              IconButton.filledTonal(
-                                visualDensity: VisualDensity.compact,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: s.surfaceContainerHigh,
-                                  foregroundColor: s.onSurface,
+                              if (hasVoted && onShare != null) ...[
+                                const SizedBox(width: 8),
+                                IconButton.filledTonal(
+                                  visualDensity: VisualDensity.compact,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: s.surfaceContainerHigh,
+                                    foregroundColor: s.onSurface,
+                                  ),
+                                  icon: const Icon(Icons.ios_share_rounded,
+                                      size: 19),
+                                  tooltip: l10n.shareStoryTooltip,
+                                  onPressed: onShare,
                                 ),
-                                icon:
-                                    const Icon(Icons.ios_share_rounded, size: 19),
-                                tooltip: 'Hikayede paylaş',
-                                onPressed: onShare,
-                              ),
+                              ],
                             ],
-                          ],
-                        ),
-                        SizedBox(height: isLandscape ? 6 : 12),
-
-                        // Soru başlığı
-                        Text(
-                          title,
-                          maxLines: isLandscape ? 2 : 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: isLandscape ? 24 : 30,
-                            height: 1.12,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.8,
                           ),
-                        ),
-                        SizedBox(height: isLandscape ? 10 : 16),
+                          SizedBox(height: isLandscape ? 6 : 12),
 
-                        Expanded(
-                          child: hasVoted
-                              ? (result ?? const SizedBox.shrink())
-                              : Column(
-                                  children: [
-                                    Expanded(
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          if (isLandscape)
-                                            Row(
-                                              children: [
-                                                Expanded(child: cardA),
-                                                const SizedBox(width: 12),
-                                                Expanded(child: cardB),
-                                              ],
-                                            )
-                                          else
-                                            Column(
-                                              children: [
-                                                Expanded(child: cardA),
-                                                const SizedBox(height: 12),
-                                                Expanded(child: cardB),
-                                              ],
-                                            ),
-                                          vsBadge,
-                                        ],
-                                      ),
-                                    ),
-                                    AnimatedSize(
-                                      duration:
-                                          const Duration(milliseconds: 260),
-                                      curve: Curves.easeOutCubic,
-                                      child: showPrediction
-                                          ? Padding(
-                                              padding:
-                                                  const EdgeInsets.only(top: 12),
-                                              child: PredictionPanel(
-                                                value: predictedValue,
-                                                selectedChoice: userChoice,
-                                                isSubmitting: isSubmitting,
-                                                onChanged: onPredict,
-                                                onSubmit: onSubmit,
+                          // Soru başlığı
+                          Text(
+                            title,
+                            maxLines: isLandscape ? 2 : 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: isLandscape ? 24 : 30,
+                              height: 1.12,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.8,
+                            ),
+                          ),
+                          SizedBox(height: isLandscape ? 10 : 16),
+
+                          Expanded(
+                            child: hasVoted
+                                ? (result ?? const SizedBox.shrink())
+                                : Column(
+                                    children: [
+                                      Expanded(
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            if (isLandscape)
+                                              Row(
+                                                children: [
+                                                  Expanded(child: cardA),
+                                                  const SizedBox(width: 12),
+                                                  Expanded(child: cardB),
+                                                ],
+                                              )
+                                            else
+                                              Column(
+                                                children: [
+                                                  Expanded(child: cardA),
+                                                  const SizedBox(height: 12),
+                                                  Expanded(child: cardB),
+                                                ],
                                               ),
-                                            )
-                                          : const SizedBox.shrink(),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ],
+                                            vsBadge,
+                                          ],
+                                        ),
+                                      ),
+                                      AnimatedSize(
+                                        duration:
+                                            const Duration(milliseconds: 260),
+                                        curve: Curves.easeOutCubic,
+                                        child: showPrediction
+                                            ? Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 12),
+                                                child: PredictionPanel(
+                                                  value: predictedValue,
+                                                  selectedChoice: userChoice,
+                                                  isSubmitting: isSubmitting,
+                                                  onChanged: onPredict,
+                                                  onSubmit: onSubmit,
+                                                ),
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (hasVoted) ...[
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.schedule_rounded,
-                        size: 14, color: s.onSurfaceVariant),
-                    const SizedBox(width: 5),
-                    Text(
-                      "Puanın bu gece 23:59'da netleşir.",
-                      style: TextStyle(
-                        color: s.onSurfaceVariant,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
+                if (hasVoted) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.schedule_rounded,
+                          size: 14, color: s.onSurfaceVariant),
+                      const SizedBox(width: 5),
+                      Text(
+                        l10n.scoreSettlesMidnight,
+                        style: TextStyle(
+                          color: s.onSurfaceVariant,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                ?footer,
+                    ],
+                  ),
+                  ?footer,
+                ],
               ],
-            ],
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

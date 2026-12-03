@@ -160,6 +160,23 @@ class AppTheme {
           ),
         ),
       ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: s.surfaceContainerLow,
+        indicatorColor: s.surfaceContainerHighest,
+        selectedIconTheme: IconThemeData(color: s.onSurface, size: 23),
+        unselectedIconTheme:
+            IconThemeData(color: s.onSurfaceVariant, size: 23),
+        selectedLabelTextStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: s.onSurface,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: s.onSurfaceVariant,
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),

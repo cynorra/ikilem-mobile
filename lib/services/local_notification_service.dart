@@ -2,6 +2,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/app_localizations.dart';
+
 class LocalNotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
@@ -22,42 +24,43 @@ class LocalNotificationService {
 
   /// Her gün sabit saatte tekrarlayan yerel bildirim kurar
   static Future<void> scheduleDailyNotifications() async {
+    final l10n = AppLocalizations.current();
+
     // 1. Öğle Bildirimi (12:00)
     await _notificationsPlugin.zonedSchedule(
       id: 0,
-      title: 'Bugünün İkilemi Yayında! ⚡',
-      body: 'İnsanların %70\'i aynı tarafta birleşti. Sen çoğunlukta mısın?',
+      title: l10n.notifDailyTitle,
+      body: l10n.notifDailyBody,
       scheduledDate: _nextInstanceOfTime(12, 0),
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'daily_dilemma_channel',
-          'Günlük İkilemler',
-          channelDescription: 'Her gün 12:00 soru bildirimi',
+          l10n.notifDailyChannelName,
+          channelDescription: l10n.notifDailyChannelDesc,
           importance: Importance.high,
           priority: Priority.high,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
 
     // 2. Gece Kapanış / Streak Hatırlatıcısı (22:30)
     await _notificationsPlugin.zonedSchedule(
       id: 1,
-      title: 'Serin Bozulmak Üzere! ⏳',
-      body:
-          'Günün sorusu 1.5 saat sonra kapanıyor. Streak\'ini korumak için 30 saniyen var.',
+      title: l10n.notifStreakTitle,
+      body: l10n.notifStreakBody,
       scheduledDate: _nextInstanceOfTime(22, 30),
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'streak_reminder_channel',
-          'Seri Hatırlatıcıları',
-          channelDescription: 'Gece kapanış uyarısı',
+          l10n.notifStreakChannelName,
+          channelDescription: l10n.notifStreakChannelDesc,
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }

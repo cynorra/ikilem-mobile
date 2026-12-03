@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import 'dilemma_widgets.dart';
 
 /// Günün canlı sonucu: Realtime Database'deki sayaçları dinler ve ResultPanel'i çizer.
@@ -23,12 +24,14 @@ class LiveResultBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     if (Firebase.apps.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Sonuçları görmek için internete bağlan.',
+            l10n.connectForResults,
             textAlign: TextAlign.center,
           ),
         ),

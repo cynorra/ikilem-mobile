@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/analytics_service.dart';
+import '../services/performance_monitor.dart';
 import '../services/settlement_service.dart';
 import '../services/vote_service.dart';
 import '../theme/app_theme.dart';
@@ -65,6 +67,8 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
         if (result != null && mounted) {
           _showYesterdayScoreDialog(result);
         }
+      }).catchError((Object e, StackTrace st) {
+        PerformanceMonitor.recordNonFatal(e, st, reason: 'Settlement check');
       });
 
       _loadStreak();
@@ -102,8 +106,12 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
             _questionData = FallbackDilemma.defaultQuestion;
           }
         }
-      } catch (e) {
-        debugPrint('Soru yükleme hatası (fallback devreye alındı): $e');
+      } catch (e, st) {
+        PerformanceMonitor.recordNonFatal(
+          e,
+          st,
+          reason: 'Question load fallback',
+        );
         _questionData = FallbackDilemma.defaultQuestion;
       }
     }
@@ -171,7 +179,8 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
         });
         if (Firebase.apps.isNotEmpty) _loadStreak();
       }
-    } catch (e) {
+    } catch (e, st) {
+      PerformanceMonitor.recordNonFatal(e, st, reason: 'Vote submission');
       if (mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -183,16 +192,17 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
 
   void _showYesterdayScoreDialog(Map<String, dynamic> result) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Dünün sonucu kesinleşti'),
+        title: Text(l10n.yesterdaySettledTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '+${result['earned_score']} puan',
+              l10n.earnedScorePoints(result['earned_score'] as num? ?? 0),
               style: TextStyle(
                 fontSize: 40,
                 fontWeight: FontWeight.w900,
@@ -201,7 +211,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Tahminin kitleden %${result['delta']} saptı.',
+              l10n.predictionDeltaBody(result['delta'] as num? ?? 0),
               style: const TextStyle(fontSize: 16),
             ),
           ],
@@ -209,7 +219,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Harika'),
+            child: Text(l10n.great),
           ),
         ],
       ),
@@ -218,25 +228,28 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_questionData == null) {
-      return const Scaffold(
-        body: Center(child: Text('Bugünün ikilemi hazırlanıyor...')),
+      return Scaffold(
+        body: Center(child: Text(l10n.preparingDilemma)),
       );
     }
 
-    final title = LocaleHelper.extractTitle(_questionData!);
-    final optionA = LocaleHelper.extractOptionA(_questionData!);
-    final optionB = LocaleHelper.extractOptionB(_questionData!);
+    final lang = l10n.languageCode;
+    final title = LocaleHelper.extractTitle(_questionData!, lang: lang);
+    final optionA = LocaleHelper.extractOptionA(_questionData!, lang: lang);
+    final optionB = LocaleHelper.extractOptionB(_questionData!, lang: lang);
 
     return Scaffold(
       body: SafeArea(
         child: TodayView(
           shareKey: _shareKey,
-          dayLabel: formatDayLabel(_todayDate),
+          dayLabel: formatDayLabel(_todayDate, languageCode: lang),
           streak: _streak,
           title: title,
           optionA: optionA,
@@ -250,7 +263,10 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           onPredict: (v) => setState(() => _predictedPercentA = v),
           onSubmit: _submitVoteAndPrediction,
           onShare: () async {
-            await StoryShareUtil.captureAndShare(_shareKey);
+            await StoryShareUtil.captureAndShare(
+              _shareKey,
+              shareText: l10n.shareStoryText,
+            );
             await AnalyticsService.logStoryShared(_todayDate);
           },
           result: _hasVotedToday

@@ -1,16 +1,22 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/app_localizations.dart';
+
 class StoryShareUtil {
   /// GlobalKey atanmış RepaintBoundary widget'ını yakalar ve Story olarak paylaşır
-  static Future<void> captureAndShare(GlobalKey boundaryKey) async {
+  static Future<void> captureAndShare(
+    GlobalKey boundaryKey, {
+    String? shareText,
+  }) async {
     try {
-      final boundary =
-          boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final boundary = boundaryKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
       if (boundary == null) return;
 
       // 3.0 pixel ratio ile kristal netliğinde 1080p çıktı
@@ -26,7 +32,7 @@ class StoryShareUtil {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: 'Günün ikileminde ben seçimimi yaptım. Sen hangi taraftasın?',
+          text: shareText ?? AppLocalizations.current().shareStoryText,
         ),
       );
     } catch (e) {

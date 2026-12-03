@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'responsive_container.dart';
 
 /// Tek bir seçenek kartı: taraf renginde, basma animasyonlu, responsive büyük kart.
 class ChoiceCard extends StatefulWidget {
@@ -31,11 +33,15 @@ class _ChoiceCardState extends State<ChoiceCard> {
   Widget build(BuildContext context) {
     final color = AppColors.choice(widget.label);
     final s = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return GestureDetector(
-      onTapDown: widget.onTap != null ? (_) => setState(() => _pressed = true) : null,
-      onTapUp: widget.onTap != null ? (_) => setState(() => _pressed = false) : null,
-      onTapCancel: widget.onTap != null ? () => setState(() => _pressed = false) : null,
+      onTapDown:
+          widget.onTap != null ? (_) => setState(() => _pressed = true) : null,
+      onTapUp:
+          widget.onTap != null ? (_) => setState(() => _pressed = false) : null,
+      onTapCancel:
+          widget.onTap != null ? () => setState(() => _pressed = false) : null,
       onTap: widget.onTap,
       child: AnimatedScale(
         scale: _pressed ? 0.975 : 1.0,
@@ -126,7 +132,8 @@ class _ChoiceCardState extends State<ChoiceCard> {
                                                 horizontal: 10, vertical: 4),
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              borderRadius: BorderRadius.circular(20),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -135,7 +142,7 @@ class _ChoiceCardState extends State<ChoiceCard> {
                                                     color: color, size: 16),
                                                 const SizedBox(width: 4),
                                                 Text(
-                                                  'SEÇİLDİ',
+                                                  l10n.selectedBadge,
                                                   style: TextStyle(
                                                     color: color,
                                                     fontSize: 11,
@@ -201,6 +208,7 @@ class PredictionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final a = value.round();
     final choiceColor =
         selectedChoice != null ? AppColors.choice(selectedChoice!) : null;
@@ -226,7 +234,7 @@ class PredictionPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Sence kitle ne seçecek?',
+                  l10n.guessCrowdPrompt,
                   style: TextStyle(
                     color: s.onSurfaceVariant,
                     fontSize: 13.5,
@@ -236,13 +244,14 @@ class PredictionPanel extends StatelessWidget {
               ),
               if (selectedChoice != null && choiceColor != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
                     color: choiceColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Tarafın: $selectedChoice',
+                    l10n.yourSide(selectedChoice!),
                     style: TextStyle(
                       color: choiceColor,
                       fontSize: 11.5,
@@ -256,7 +265,7 @@ class PredictionPanel extends StatelessWidget {
           Row(
             children: [
               Text(
-                '%$a',
+                l10n.percentFormatted(a),
                 style: const TextStyle(
                   color: AppColors.a,
                   fontSize: 28,
@@ -283,7 +292,7 @@ class PredictionPanel extends StatelessWidget {
                 ),
               ),
               Text(
-                '%${100 - a}',
+                l10n.percentFormatted(100 - a),
                 style: const TextStyle(
                   color: AppColors.b,
                   fontSize: 28,
@@ -334,15 +343,15 @@ class PredictionPanel extends StatelessWidget {
                       color: s.onPrimary,
                     ),
                   )
-                : const Row(
+                : Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.lock_rounded, size: 18),
-                      SizedBox(width: 8),
+                      const Icon(Icons.lock_rounded, size: 18),
+                      const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Kararımı kilitle',
+                          l10n.lockDecision,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -378,6 +387,7 @@ class ResultPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final percentB = 100 - percentA;
     // Çok küçük bir taraf bile okunabilir kalsın.
     final fa = percentA.clamp(24, 76);
@@ -402,9 +412,7 @@ class ResultPanel extends StatelessWidget {
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final useRow = constraints.maxWidth > constraints.maxHeight &&
-                  constraints.maxWidth >= 520;
-              if (useRow) {
+              if (Responsive.isLandscape(constraints)) {
                 return Row(
                   children: [
                     Expanded(flex: fa, child: cardA),
@@ -435,22 +443,21 @@ class ResultPanel extends StatelessWidget {
             children: [
               Icon(Icons.groups_2_outlined, size: 18, color: s.onSurfaceVariant),
               const SizedBox(width: 6),
-              Text(
-                totalVotes == 0
-                    ? 'İlk oylar toplanıyor'
-                    : totalVotes == 1
-                        ? '1 kişi oy verdi'
-                        : '$totalVotes kişi oy verdi',
-                style: TextStyle(
-                  color: s.onSurfaceVariant,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  l10n.votesCountLabel(totalVotes),
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: s.onSurfaceVariant,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               if (predictedA != null) ...[
                 Text(
-                  'Tahminin %$predictedA A',
+                  l10n.yourPredictionA(predictedA!),
                   style: TextStyle(
                     color: s.onSurface,
                     fontSize: 13,
@@ -468,7 +475,7 @@ class ResultPanel extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      delta == 0 ? 'Tam isabet!' : '±%$delta',
+                      delta == 0 ? l10n.exactHit : l10n.deltaLabel(delta),
                       style: TextStyle(
                         color: delta <= 5
                             ? AppColors.success
@@ -505,6 +512,7 @@ class _ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppColors.choice(label);
     final s = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 500),
@@ -577,7 +585,7 @@ class _ResultCard extends StatelessWidget {
                                   duration: const Duration(milliseconds: 650),
                                   curve: Curves.easeOutCubic,
                                   builder: (context, animatedPercent, _) => Text(
-                                    '%$animatedPercent',
+                                    l10n.percentFormatted(animatedPercent),
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: percentSize,
@@ -599,7 +607,9 @@ class _ResultCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  veryCompact ? 'SEÇİMİN' : 'SENİN SEÇİMİN',
+                                  veryCompact
+                                      ? l10n.yourChoiceShort
+                                      : l10n.yourChoiceBadge,
                                   style: TextStyle(
                                     color: color,
                                     fontSize: 10.5,

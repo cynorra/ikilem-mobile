@@ -3,28 +3,26 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../widgets/archive_list.dart';
 
 class ArchiveScreen extends StatelessWidget {
   const ArchiveScreen({super.key});
 
-  static const _emptyTitle = 'Henüz bir kararın yok';
-  static const _emptyMessage =
-      'Her gün oy verdikçe geçmiş kararların burada birikir.';
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final uid = Firebase.apps.isEmpty
         ? null
         : FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Arşiv')),
+      appBar: AppBar(title: Text(l10n.archiveTitle)),
       body: uid == null
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.history,
-              title: _emptyTitle,
-              message: _emptyMessage,
+              title: l10n.archiveEmptyTitle,
+              message: l10n.archiveEmptyMessage,
             )
           : StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
@@ -38,18 +36,18 @@ class ArchiveScreen extends StatelessWidget {
                 }
 
                 if (snapshot.hasError) {
-                  return const EmptyState(
+                  return EmptyState(
                     icon: Icons.cloud_off,
-                    title: 'Arşiv yüklenemedi',
-                    message: 'İnternetini kontrol edip tekrar dene.',
+                    title: l10n.archiveErrorTitle,
+                    message: l10n.archiveErrorMessage,
                   );
                 }
 
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return const EmptyState(
+                  return EmptyState(
                     icon: Icons.history,
-                    title: _emptyTitle,
-                    message: _emptyMessage,
+                    title: l10n.archiveEmptyTitle,
+                    message: l10n.archiveEmptyMessage,
                   );
                 }
 

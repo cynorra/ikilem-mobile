@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_label.dart';
+import 'responsive_container.dart';
 
 class ArchiveItem {
   final String date; // yyyy-MM-dd
@@ -27,6 +29,7 @@ class ArchiveList extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
 
     final total = items.length;
     final countA = items.where((e) => e.choice == 'A').length;
@@ -37,192 +40,197 @@ class ArchiveList extends StatelessWidget {
       (sum, e) => sum + (e.score?.toInt() ?? 0),
     );
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      itemCount: items.length + 1,
-      separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 16 : 10),
-      itemBuilder: (context, i) {
-        if (i == 0) {
-          return Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: BoxDecoration(
-              color: s.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: s.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      '$total karar',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const Spacer(),
-                    if (totalScore > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          '+$totalScore puan',
-                          style: TextStyle(
-                            color: AppColors.goldFor(brightness),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: SizedBox(
-                    height: 8,
-                    child: Row(
-                      children: [
-                        if (countA > 0)
-                          Expanded(
-                            flex: countA,
-                            child: Container(color: AppColors.a),
-                          ),
-                        if (countA > 0 && countB > 0)
-                          Container(width: 2, color: s.surface),
-                        if (countB > 0)
-                          Expanded(
-                            flex: countB,
-                            child: Container(color: AppColors.b),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '%$pctA A ($countA)',
-                      style: const TextStyle(
-                        color: AppColors.a,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      '%${100 - pctA} B ($countB)',
-                      style: const TextStyle(
-                        color: AppColors.b,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }
-
-        final it = items[i - 1];
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: s.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: s.outlineVariant),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: AppColors.choiceGradient(it.choice),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  it.choice,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+    return ResponsiveContainer(
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        itemCount: items.length + 1,
+        separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 16 : 10),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return Container(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              decoration: BoxDecoration(
+                color: s.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: s.outlineVariant),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      formatDayLabel(it.date),
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        l10n.decisionsCount(total),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (totalScore > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.gold.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            l10n.earnedScorePoints(totalScore),
+                            style: TextStyle(
+                              color: AppColors.goldFor(brightness),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox(
+                      height: 8,
+                      child: Row(
+                        children: [
+                          if (countA > 0)
+                            Expanded(
+                              flex: countA,
+                              child: Container(color: AppColors.a),
+                            ),
+                          if (countA > 0 && countB > 0)
+                            Container(width: 2, color: s.surface),
+                          if (countB > 0)
+                            Expanded(
+                              flex: countB,
+                              child: Container(color: AppColors.b),
+                            ),
+                        ],
                       ),
                     ),
-                    if (it.predictedA != null) ...[
-                      const SizedBox(height: 3),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
                       Text(
-                        'Tahminin %${it.predictedA} A',
-                        style: TextStyle(
-                          color: s.onSurfaceVariant,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                        '${l10n.percentFormatted(pctA)} A ($countA)',
+                        style: const TextStyle(
+                          color: AppColors.a,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${l10n.percentFormatted(100 - pctA)} B ($countB)',
+                        style: const TextStyle(
+                          color: AppColors.b,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
-                  ],
-                ),
+                  ),
+                ],
               ),
-              if (it.score != null)
+            );
+          }
+
+          final it = items[i - 1];
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: s.outlineVariant),
+            ),
+            child: Row(
+              children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(20),
+                    gradient: AppColors.choiceGradient(it.choice),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
-                    '+${it.score}',
-                    style: TextStyle(
-                      color: AppColors.goldFor(brightness),
-                      fontSize: 14.5,
+                    it.choice,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                )
-              else
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: s.surfaceContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'Bekliyor',
-                    style: TextStyle(
-                      color: s.onSurfaceVariant,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        formatDayLabel(
+                          it.date,
+                          languageCode: l10n.languageCode,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (it.predictedA != null) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          l10n.yourPredictionA(it.predictedA!),
+                          style: TextStyle(
+                            color: s.onSurfaceVariant,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-            ],
-          ),
-        );
-      },
+                if (it.score != null)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.gold.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '+${it.score}',
+                      style: TextStyle(
+                        color: AppColors.goldFor(brightness),
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  )
+                else
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: s.surfaceContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      l10n.pendingLabel,
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -243,43 +251,46 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: s.surfaceContainerLow,
-                shape: BoxShape.circle,
-                border: Border.all(color: s.outlineVariant, width: 1.5),
+    return ResponsiveContainer(
+      maxWidth: 460,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: s.surfaceContainerLow,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: s.outlineVariant, width: 1.5),
+                ),
+                child: Icon(icon, size: 38, color: s.onSurfaceVariant),
               ),
-              child: Icon(icon, size: 38, color: s.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
+              const SizedBox(height: 20),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.3,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: s.onSurfaceVariant,
-                fontSize: 15,
-                height: 1.38,
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: s.onSurfaceVariant,
+                  fontSize: 15,
+                  height: 1.38,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/app_localizations.dart';
 import '../widgets/archive_list.dart';
 import '../widgets/lobby_widgets.dart';
 
@@ -19,34 +20,33 @@ class LobbyScreen extends StatelessWidget {
     this.onLeave,
   });
 
-  void _share() {
+  void _share(AppLocalizations l10n) {
     SharePlus.instance.share(
-      ShareParams(
-        text:
-            'Günün ikileminde taraf seç, bana katıl! İkilem lobi kodum: $lobbyCode',
-      ),
+      ShareParams(text: l10n.lobbyShareMessage(lobbyCode)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lobi'),
+        title: Text(l10n.lobbyTitle),
         actions: [
           if (onLeave != null)
             IconButton(
               icon: const Icon(Icons.logout_rounded),
-              tooltip: 'Lobiden ayrıl',
+              tooltip: l10n.leaveLobbyTooltip,
               onPressed: onLeave,
             ),
         ],
       ),
       body: Firebase.apps.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.cloud_off,
-              title: 'Bağlanılamadı',
-              message: 'Lobi için internet bağlantısı gerekiyor.',
+              title: l10n.offlineTitle,
+              message: l10n.lobbyOfflineMessage,
             )
           : StreamBuilder<DocumentSnapshot>(
               stream: FirebaseFirestore.instance
@@ -61,11 +61,10 @@ class LobbyScreen extends StatelessWidget {
                 if (snapshot.hasError ||
                     !snapshot.hasData ||
                     !snapshot.data!.exists) {
-                  return const EmptyState(
+                  return EmptyState(
                     icon: Icons.search_off,
-                    title: 'Lobi bulunamadı',
-                    message:
-                        'Bu kodla aktif bir lobi yok. Ayrılıp yeniden katılmayı dene.',
+                    title: l10n.lobbyNotFoundTitle,
+                    message: l10n.lobbyNotFoundMessage,
                   );
                 }
 
@@ -77,7 +76,7 @@ class LobbyScreen extends StatelessWidget {
                 final list = members.values.map((raw) {
                   final m = raw as Map<String, dynamic>;
                   return LobbyMember(
-                    name: (m['name'] ?? 'İsimsiz').toString(),
+                    name: (m['name'] ?? l10n.unnamedMember).toString(),
                     choice: m['last_choice']?.toString(),
                     votedToday: m['last_vote_date'] == todayDate,
                     isAdmin: m['role'] == 'admin',
@@ -88,13 +87,13 @@ class LobbyScreen extends StatelessWidget {
                   code: lobbyCode,
                   lobbyName: lobbyName,
                   members: list,
-                  onShare: _share,
+                  onShare: () => _share(l10n),
                   onNudge: (name) {
                     HapticFeedback.lightImpact();
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
                       ..showSnackBar(
-                        SnackBar(content: Text('$name dürtüldü')),
+                        SnackBar(content: Text(l10n.nudgedSnack(name))),
                       );
                   },
                 );

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/lobby_service.dart';
+import '../services/performance_monitor.dart';
 import '../widgets/archive_list.dart';
 import '../widgets/lobby_widgets.dart';
 import 'lobby_screen.dart';
@@ -66,9 +68,10 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
   }
 
   Future<void> _create() async {
+    final l10n = AppLocalizations.of(context);
     final res = await _askDetails(
-      title: 'Lobi kur',
-      confirm: 'Kur',
+      title: l10n.createLobby,
+      confirm: l10n.createAction,
       askLobbyName: true,
     );
     if (res == null) return;
@@ -76,17 +79,19 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     try {
       final code = await LobbyService().createLobby(res.lobbyName, res.name);
       await _saveLobby(code, name: res.name);
-    } catch (e) {
-      _toast('Lobi kurulamadı. İnternetini kontrol edip tekrar dene.');
+    } catch (e, st) {
+      PerformanceMonitor.recordNonFatal(e, st, reason: 'Create lobby');
+      _toast(l10n.errLobbyCreate);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _join() async {
+    final l10n = AppLocalizations.of(context);
     final res = await _askDetails(
-      title: 'Koda katıl',
-      confirm: 'Katıl',
+      title: l10n.joinByCode,
+      confirm: l10n.joinAction,
       askCode: true,
     );
     if (res == null) return;
@@ -95,11 +100,11 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
       final code = res.code.trim().toUpperCase();
       await LobbyService().joinLobby(code, res.name);
       await _saveLobby(code, name: res.name);
-    } catch (e) {
-      final msg = e.toString().contains('Lobi bulunamadı')
-          ? 'Bu kodla bir lobi bulunamadı. Kodu kontrol et.'
-          : 'Lobiye katılınamadı. İnternetini kontrol edip tekrar dene.';
-      _toast(msg);
+    } on LobbyNotFoundException {
+      _toast(l10n.errLobbyNotFound);
+    } catch (e, st) {
+      PerformanceMonitor.recordNonFatal(e, st, reason: 'Join lobby');
+      _toast(l10n.errLobbyJoin);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -108,19 +113,20 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
   Future<void> _leave() async {
     final code = _lobbyCode;
     if (code == null) return;
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Lobiden ayrılmak istiyor musun?'),
-        content: const Text('İstersen aynı kodla tekrar katılabilirsin.'),
+        title: Text(l10n.leaveLobbyTitle),
+        content: Text(l10n.leaveLobbyMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ayrıl'),
+            child: Text(l10n.leaveAction),
           ),
         ],
       ),
@@ -140,6 +146,7 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     bool askLobbyName = false,
     bool askCode = false,
   }) async {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: _playerName);
     final lobbyCtrl = TextEditingController();
     final codeCtrl = TextEditingController();
@@ -160,11 +167,13 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
                     controller: lobbyCtrl,
                     autofocus: true,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'Lobi adı'),
+                    decoration:
+                        InputDecoration(labelText: l10n.lobbyNameLabel),
                     maxLength: 30,
                     textCapitalization: TextCapitalization.sentences,
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Bir ad yaz' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? l10n.lobbyNameError
+                        : null,
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -173,11 +182,12 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
                     controller: codeCtrl,
                     autofocus: true,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'Lobi kodu'),
+                    decoration:
+                        InputDecoration(labelText: l10n.lobbyCodeFieldLabel),
                     maxLength: 6,
                     textCapitalization: TextCapitalization.characters,
                     validator: (v) => (v == null || v.trim().length != 6)
-                        ? '6 haneli kodu gir'
+                        ? l10n.lobbyCodeError
                         : null,
                   ),
                   const SizedBox(height: 8),
@@ -185,13 +195,14 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
                 TextFormField(
                   controller: nameCtrl,
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Arkadaşların seni nasıl görsün?',
+                  decoration: InputDecoration(
+                    labelText: l10n.displayNameLabel,
                   ),
                   maxLength: 20,
                   textCapitalization: TextCapitalization.words,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Bir isim yaz' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? l10n.displayNameError
+                      : null,
                 ),
               ],
             ),
@@ -200,7 +211,7 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Vazgeç'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -229,18 +240,19 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (Firebase.apps.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Lobi')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(l10n.lobbyTitle)),
+        body: EmptyState(
           icon: Icons.cloud_off,
-          title: 'Bağlanılamadı',
-          message:
-              'Lobi için internet bağlantısı gerekiyor. Birazdan tekrar dene.',
+          title: l10n.offlineTitle,
+          message: l10n.lobbyOfflineMessage,
         ),
       );
     }
@@ -255,7 +267,7 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Lobi')),
+      appBar: AppBar(title: Text(l10n.lobbyTitle)),
       body: SafeArea(
         child: LobbyIntro(
           busy: _busy,

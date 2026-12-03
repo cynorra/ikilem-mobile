@@ -1,7 +1,14 @@
 import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'analytics_service.dart';
+import 'performance_monitor.dart';
+
+class LobbyNotFoundException implements Exception {
+  const LobbyNotFoundException();
+}
 
 class LobbyService {
   final _firestore = FirebaseFirestore.instance;
@@ -43,6 +50,7 @@ class LobbyService {
     }, SetOptions(merge: true));
 
     await AnalyticsService.logLobbyAction('created');
+    PerformanceMonitor.breadcrumb('lobby_created:$code');
     return code;
   }
 
@@ -54,7 +62,7 @@ class LobbyService {
 
     final docSnap = await docRef.get();
     if (!docSnap.exists) {
-      throw Exception('Lobi bulunamadı. Kodu kontrol edin.');
+      throw const LobbyNotFoundException();
     }
 
     await docRef.update({
@@ -71,6 +79,7 @@ class LobbyService {
     }, SetOptions(merge: true));
 
     await AnalyticsService.logLobbyAction('joined');
+    PerformanceMonitor.breadcrumb('lobby_joined:$normalizedCode');
   }
 
   // Lobiden ayrıl: üyeliği sil ve kullanıcı dokümanındaki referansı temizle
@@ -83,5 +92,6 @@ class LobbyService {
       'current_lobby_code': FieldValue.delete(),
     }, SetOptions(merge: true));
     await AnalyticsService.logLobbyAction('left');
+    PerformanceMonitor.breadcrumb('lobby_left:$code');
   }
 }

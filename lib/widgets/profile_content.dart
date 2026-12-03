@@ -1,26 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'responsive_container.dart';
 
-String deriveTitle(double pragmatism, double risk, double individualism) {
-  if (risk > 0.3 && pragmatism > 0.2) return 'Stratejik Risk Avcısı';
-  if (individualism > 0.4) return 'Aykırı Bireyci';
-  if (pragmatism < -0.3) return 'Saf İdealist';
-  return 'Dengeli Gözlemci';
-}
-
-String _deriveSubtitle(double pragmatism, double risk, double individualism) {
-  if (risk > 0.3 && pragmatism > 0.2) {
-    return 'Hesaplı hamleler yapar, fırsat gördüğünde tereddüt etmez.';
-  }
-  if (individualism > 0.4) {
-    return 'Kendi çizgisinden şaşmaz, kalabalığın tersine yürümekten çekinmez.';
-  }
-  if (pragmatism < -0.3) {
-    return 'İlkeleri her şeyin önünde tutar, doğru bildiği yoldan ayrılmaz.';
-  }
-  return 'Her iki tarafı da tartar; kararların oylarınla birlikte netleşir.';
-}
+String deriveTitle(double pragmatism, double risk, double individualism) =>
+    AppLocalizations.current().archetypeTitle(pragmatism, risk, individualism);
 
 IconData _deriveIcon(double pragmatism, double risk, double individualism) {
   if (risk > 0.3 && pragmatism > 0.2) return Icons.trending_up_rounded;
@@ -52,204 +37,273 @@ class ProfileContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final brightness = Theme.of(context).brightness;
-    final title = deriveTitle(pragmatism, risk, individualism);
-    final subtitle = _deriveSubtitle(pragmatism, risk, individualism);
+    final l10n = AppLocalizations.of(context);
+    final title = l10n.archetypeTitle(pragmatism, risk, individualism);
+    final subtitle = l10n.archetypeSubtitle(pragmatism, risk, individualism);
     final archetypeIcon = _deriveIcon(pragmatism, risk, individualism);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
-        // Karakter Hero Kartı
-        Container(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-          decoration: BoxDecoration(
-            color: s.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: s.outlineVariant),
+    return ResponsiveContainer(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          // Karakter Hero Kartı
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: s.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        gradient: AppColors.choiceGradient('A'),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(archetypeIcon, color: Colors.white, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      l10n.characterSection,
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    height: 1.1,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: s.onSurfaceVariant,
+                    fontSize: 14.5,
+                    height: 1.38,
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.choiceGradient('A'),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(archetypeIcon, color: Colors.white, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'KARAKTERİN',
-                    style: TextStyle(
-                      color: s.onSurfaceVariant,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 30,
-                  height: 1.1,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.8,
+              Expanded(
+                child: _Stat(
+                  icon: Icons.local_fire_department_rounded,
+                  accent: AppColors.a,
+                  value: '$streak',
+                  label: l10n.dayStreakLabel,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  color: s.onSurfaceVariant,
-                  fontSize: 14.5,
-                  height: 1.38,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Stat(
+                  icon: Icons.bolt_rounded,
+                  accent: AppColors.goldFor(brightness),
+                  value: '$totalScore',
+                  label: l10n.totalScoreLabel,
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _Stat(
-                icon: Icons.local_fire_department_rounded,
-                accent: AppColors.a,
-                value: '$streak',
-                label: 'gün seri',
-              ),
+          const SizedBox(height: 16),
+          // Karakter Eksenleri Kartı
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: s.outlineVariant),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _Stat(
-                icon: Icons.bolt_rounded,
-                accent: AppColors.goldFor(brightness),
-                value: '$totalScore',
-                label: 'toplam puan',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.traitAxesSection,
+                  style: TextStyle(
+                    color: s.onSurfaceVariant,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _TraitBar(
+                  left: l10n.traitIdealist,
+                  right: l10n.traitPragmatist,
+                  balancedLabel: l10n.balancedLabel,
+                  value: pragmatism,
+                ),
+                const SizedBox(height: 22),
+                _TraitBar(
+                  left: l10n.traitCautious,
+                  right: l10n.traitRiskTaker,
+                  balancedLabel: l10n.balancedLabel,
+                  value: risk,
+                ),
+                const SizedBox(height: 22),
+                _TraitBar(
+                  left: l10n.traitCommunal,
+                  right: l10n.traitIndividualist,
+                  balancedLabel: l10n.balancedLabel,
+                  value: individualism,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Görünüm / Tema Seçici
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: ThemeController.instance,
+            builder: (context, mode, _) {
+              return Container(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                decoration: BoxDecoration(
+                  color: s.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: s.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.appearanceSection,
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            label: Text(l10n.themeSystem),
+                            icon: const Icon(
+                              Icons.brightness_auto_rounded,
+                              size: 17,
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            label: Text(l10n.themeLight),
+                            icon: const Icon(Icons.light_mode_rounded, size: 17),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            label: Text(l10n.themeDark),
+                            icon: const Icon(Icons.dark_mode_rounded, size: 17),
+                          ),
+                        ],
+                        selected: {mode},
+                        onSelectionChanged: (sel) {
+                          if (sel.isNotEmpty) {
+                            ThemeController.instance.setMode(sel.first);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          // Dil Seçici (Sistem / Türkçe / English)
+          ValueListenableBuilder<Locale?>(
+            valueListenable: LocaleController.instance,
+            builder: (context, locale, _) {
+              final selectedCode = locale?.languageCode ?? 'system';
+              return Container(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                decoration: BoxDecoration(
+                  color: s.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: s.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.languageSection,
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<String>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: 'system',
+                            label: Text(l10n.langSystem),
+                            icon: const Icon(Icons.language_rounded, size: 17),
+                          ),
+                          ButtonSegment(
+                            value: 'tr',
+                            label: Text(l10n.langTurkish),
+                          ),
+                          ButtonSegment(
+                            value: 'en',
+                            label: Text(l10n.langEnglish),
+                          ),
+                        ],
+                        selected: {selectedCode},
+                        onSelectionChanged: (sel) {
+                          if (sel.isEmpty) return;
+                          final code = sel.first;
+                          LocaleController.instance.setLocale(
+                            code == 'system' ? null : Locale(code),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          if (onReset != null) ...[
+            const SizedBox(height: 28),
+            Center(
+              child: TextButton.icon(
+                onPressed: onReset,
+                icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                label: Text(l10n.resetDataButton),
+                style: TextButton.styleFrom(foregroundColor: s.error),
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 16),
-        // Karakter Eksenleri Kartı
-        Container(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-          decoration: BoxDecoration(
-            color: s.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: s.outlineVariant),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'KARAKTER EKSENLERİ',
-                style: TextStyle(
-                  color: s.onSurfaceVariant,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
-              ),
-              const SizedBox(height: 18),
-              _TraitBar(
-                left: 'İdealist',
-                right: 'Pragmatist',
-                value: pragmatism,
-              ),
-              const SizedBox(height: 22),
-              _TraitBar(
-                left: 'Garantici',
-                right: 'Risk alan',
-                value: risk,
-              ),
-              const SizedBox(height: 22),
-              _TraitBar(
-                left: 'Toplumcu',
-                right: 'Bireyci',
-                value: individualism,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // Görünüm / Tema Seçici
-        ValueListenableBuilder<ThemeMode>(
-          valueListenable: ThemeController.instance,
-          builder: (context, mode, _) {
-            return Container(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-              decoration: BoxDecoration(
-                color: s.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: s.outlineVariant),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'GÖRÜNÜM',
-                    style: TextStyle(
-                      color: s.onSurfaceVariant,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          label: Text('Sistem'),
-                          icon: Icon(Icons.brightness_auto_rounded, size: 17),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.light,
-                          label: Text('Açık'),
-                          icon: Icon(Icons.light_mode_rounded, size: 17),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.dark,
-                          label: Text('Koyu'),
-                          icon: Icon(Icons.dark_mode_rounded, size: 17),
-                        ),
-                      ],
-                      selected: {mode},
-                      onSelectionChanged: (sel) {
-                        if (sel.isNotEmpty) {
-                          ThemeController.instance.setMode(sel.first);
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-        if (onReset != null) ...[
-          const SizedBox(height: 28),
-          Center(
-            child: TextButton.icon(
-              onPressed: onReset,
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
-              label: const Text('Verilerimi sıfırla'),
-              style: TextButton.styleFrom(foregroundColor: s.error),
-            ),
-          ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -318,11 +372,13 @@ class _Stat extends StatelessWidget {
 class _TraitBar extends StatelessWidget {
   final String left;
   final String right;
+  final String balancedLabel;
   final double value;
 
   const _TraitBar({
     required this.left,
     required this.right,
+    required this.balancedLabel,
     required this.value,
   });
 
@@ -350,7 +406,7 @@ class _TraitBar extends StatelessWidget {
             ),
             if (neutral)
               Text(
-                'Dengede',
+                balancedLabel,
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
 class StoryExportCard extends StatelessWidget {
@@ -22,6 +23,7 @@ class StoryExportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final percentB = 100 - percentA;
     final isChoiceA = userChoice == 'A';
 
@@ -40,9 +42,9 @@ class StoryExportCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'İKİLEM',
-                style: TextStyle(
+              Text(
+                l10n.storyExportBrand,
+                style: const TextStyle(
                   color: Color(0xFFF4F1EA),
                   letterSpacing: 3,
                   fontWeight: FontWeight.w900,
@@ -73,6 +75,7 @@ class StoryExportCard extends StatelessWidget {
 
           // Seçenek A Kutusu
           _buildStoryOptionBox(
+            l10n: l10n,
             label: 'A',
             text: optionA,
             percent: percentA,
@@ -83,6 +86,7 @@ class StoryExportCard extends StatelessWidget {
 
           // Seçenek B Kutusu
           _buildStoryOptionBox(
+            l10n: l10n,
             label: 'B',
             text: optionB,
             percent: percentB,
@@ -100,9 +104,9 @@ class StoryExportCard extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text(
-                'Sen hangi taraftasın?  •  İkilem',
-                style: TextStyle(
+              child: Text(
+                l10n.storyExportCta,
+                style: const TextStyle(
                   color: Color(0xFFF4F1EA),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -116,6 +120,7 @@ class StoryExportCard extends StatelessWidget {
   }
 
   Widget _buildStoryOptionBox({
+    required AppLocalizations l10n,
     required String label,
     required String text,
     required int percent,
@@ -165,7 +170,7 @@ class StoryExportCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            '%$percent',
+            l10n.percentFormatted(percent),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 20,

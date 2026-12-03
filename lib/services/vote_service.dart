@@ -1,6 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../l10n/app_localizations.dart';
+import 'performance_monitor.dart';
 
 class VoteService {
   final _rtdb = FirebaseDatabase.instance.ref();
@@ -8,12 +12,13 @@ class VoteService {
   final _auth = FirebaseAuth.instance;
 
   Future<void> castVoteAndPrediction({
-    required String todayDate, // '2026-12-01'
+    required String todayDate, // '2026-12-03'
     required String choice, // 'A' veya 'B'
     required int predictedA,
   }) async {
+    final l10n = AppLocalizations.current();
     final user = _auth.currentUser;
-    if (user == null) throw Exception('Oturum açık değil');
+    if (user == null) throw Exception(l10n.errNotSignedIn);
 
     final userVoteDoc = _firestore
         .collection('user_history')
@@ -25,7 +30,7 @@ class VoteService {
     final existingVote =
         await userVoteDoc.get(const GetOptions(source: Source.serverAndCache));
     if (existingVote.exists) {
-      throw Exception('Bugün zaten oy kullandınız.');
+      throw Exception(l10n.errAlreadyVoted);
     }
 
     // 2. RTDB üzerinde atomic artırma (Sayacı 1 artır)
@@ -49,5 +54,39 @@ class VoteService {
       'last_vote_date': todayDate,
       'streak': FieldValue.increment(1),
     }, SetOptions(merge: true));
+
+    // 5. Aktif bir lobideyse lobi üye kaydını anlık güncelle (best-effort)
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lobbyCode = prefs.getString('lobby_code');
+      if (lobbyCode != null && lobbyCode.isNotEmpty) {
+        final playerName = prefs.getString('player_name') ?? l10n.unnamedMember;
+        final lobbyRef = _firestore.collection('lobbies').doc(lobbyCode);
+        final snap = await lobbyRef.get();
+        if (snap.exists) {
+          final members =
+              (snap.data()?['members'] as Map<String, dynamic>?) ?? {};
+          final existing = members[user.uid] as Map<String, dynamic>?;
+          if (existing != null) {
+            await lobbyRef.update({
+              'members.${user.uid}': {
+                ...existing,
+                'name': existing['name'] ?? playerName,
+                'last_choice': choice,
+                'last_vote_date': todayDate,
+              },
+            });
+          }
+        }
+      }
+    } catch (e, st) {
+      await PerformanceMonitor.recordNonFatal(
+        e,
+        st,
+        reason: 'Lobby vote sync warning',
+      );
+    }
+
+    PerformanceMonitor.breadcrumb('vote_cast:$choice:$predictedA');
   }
 }

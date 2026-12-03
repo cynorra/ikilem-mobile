@@ -4,6 +4,12 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 class DilemmaAdBanner extends StatefulWidget {
   const DilemmaAdBanner({super.key});
 
+  /// Canlı derlemede `--dart-define=ADMOB_BANNER_ID=...` ile enjekte edilir.
+  static const adUnitId = String.fromEnvironment(
+    'ADMOB_BANNER_ID',
+    defaultValue: 'ca-app-pub-3940256099942544/6300978111',
+  );
+
   @override
   State<DilemmaAdBanner> createState() => _DilemmaAdBannerState();
 }
@@ -20,8 +26,7 @@ class _DilemmaAdBannerState extends State<DilemmaAdBanner> {
 
   void _loadAd() {
     _bannerAd = BannerAd(
-      // Test Banner ID (Canlıda gerçek AdMob ID ile değiştirilir)
-      adUnitId: 'ca-app-pub-3940256099942544/6300978111',
+      adUnitId: DilemmaAdBanner.adUnitId,
       request: const AdRequest(),
       size: AdSize.banner,
       listener: BannerAdListener(
@@ -33,6 +38,7 @@ class _DilemmaAdBannerState extends State<DilemmaAdBanner> {
           }
         },
         onAdFailedToLoad: (ad, err) {
+          debugPrint('[AdMob] Banner load failed: ${err.code} ${err.message}');
           ad.dispose();
         },
       ),

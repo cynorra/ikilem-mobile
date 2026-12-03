@@ -2,16 +2,24 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import '../l10n/app_localizations.dart';
+import '../theme/app_theme.dart';
 import 'analytics_service.dart';
 
 class RewardedStreakService {
+  /// Canlı derlemede `--dart-define=ADMOB_REWARDED_ID=...` ile enjekte edilir.
+  static const _rewardedAdUnitId = String.fromEnvironment(
+    'ADMOB_REWARDED_ID',
+    defaultValue: 'ca-app-pub-3940256099942544/5224354917',
+  );
+
   RewardedAd? _rewardedAd;
   bool _isAdLoaded = false;
 
   void loadRewardedAd() {
     RewardedAd.load(
-      // Test Rewarded Ad Unit ID
-      adUnitId: 'ca-app-pub-3940256099942544/5224354917',
+      adUnitId: _rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
@@ -27,34 +35,29 @@ class RewardedStreakService {
 
   void showStreakRecoveryDialog(BuildContext context, int lostStreak) {
     if (!_isAdLoaded || _rewardedAd == null) return;
+    final l10n = AppLocalizations.of(context);
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Serin Bozuldu! 💔'),
-        content: Text(
-          '$lostStreak günlük serin sona erdi. Kısa bir sponsorlu video izleyerek serini kaldığı yerden devam ettirebilirsin.',
-        ),
+        title: Text(l10n.streakLostTitle),
+        content: Text(l10n.streakLostBody(lostStreak)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Sıfırdan Başla',
-              style: TextStyle(color: Colors.grey),
-            ),
+            child: Text(l10n.startFresh),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               _playAdAndRecoverStreak(context, lostStreak);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.deepOrange,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.a,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Seriyi Kurtar (Video İzle)'),
+            child: Text(l10n.recoverStreakBtn),
           ),
         ],
       ),
@@ -62,6 +65,7 @@ class RewardedStreakService {
   }
 
   void _playAdAndRecoverStreak(BuildContext context, int previousStreak) {
+    final l10n = AppLocalizations.of(context);
     _rewardedAd?.show(
       onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
         final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -77,10 +81,8 @@ class RewardedStreakService {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                'Harika! $previousStreak günlük serin başarıyla kurtarıldı! 🔥',
-              ),
-              backgroundColor: Colors.green,
+              content: Text(l10n.streakRecoveredSnack(previousStreak)),
+              backgroundColor: AppColors.success,
             ),
           );
         }
