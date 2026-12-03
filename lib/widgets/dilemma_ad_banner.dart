@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../config/ad_config.dart';
+
 class DilemmaAdBanner extends StatefulWidget {
   const DilemmaAdBanner({super.key});
-
-  /// Canlı derlemede `--dart-define=ADMOB_BANNER_ID=...` ile enjekte edilir.
-  static const adUnitId = String.fromEnvironment(
-    'ADMOB_BANNER_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/6300978111',
-  );
 
   @override
   State<DilemmaAdBanner> createState() => _DilemmaAdBannerState();
@@ -21,12 +17,12 @@ class _DilemmaAdBannerState extends State<DilemmaAdBanner> {
   @override
   void initState() {
     super.initState();
-    _loadAd();
+    if (AdConfig.hasBanner) _loadAd();
   }
 
   void _loadAd() {
     _bannerAd = BannerAd(
-      adUnitId: DilemmaAdBanner.adUnitId,
+      adUnitId: AdConfig.bannerUnitId,
       request: const AdRequest(),
       size: AdSize.banner,
       listener: BannerAdListener(

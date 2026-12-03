@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../config/app_links.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'premium_motion.dart';
@@ -304,19 +306,87 @@ class ProfileContent extends StatelessWidget {
               );
             },
           ),
-          if (onReset != null) ...[
-            const SizedBox(height: 28),
-            Center(
-              child: TextButton.icon(
-                onPressed: onReset,
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: Text(l10n.resetDataButton),
-                style: TextButton.styleFrom(foregroundColor: s.error),
-              ),
+          const SizedBox(height: 16),
+          // Gizlilik ve Veriler
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: s.outlineVariant),
             ),
-          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.privacySection,
+                  style: TextStyle(
+                    color: s.onSurfaceVariant,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _LinkTile(
+                  icon: Icons.privacy_tip_outlined,
+                  label: l10n.privacyPolicy,
+                  url: AppLinks.privacyPolicy,
+                ),
+                _LinkTile(
+                  icon: Icons.info_outline_rounded,
+                  label: l10n.deleteAccountInfo,
+                  url: AppLinks.deleteAccount,
+                ),
+                if (onReset != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.delete_outline_rounded, color: s.error),
+                    title: Text(
+                      l10n.resetDataButton,
+                      style: TextStyle(
+                        color: s.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onTap: onReset,
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _LinkTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Uri url;
+
+  const _LinkTile({required this.icon, required this.label, required this.url});
+
+  Future<void> _open(BuildContext context) async {
+    final failed = AppLocalizations.of(context).linkOpenFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    var ok = false;
+    try {
+      ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+      onTap: () => _open(context),
     );
   }
 }

@@ -17,6 +17,7 @@ import 'services/backend_health_service.dart';
 import 'services/local_notification_service.dart';
 import 'services/performance_monitor.dart';
 import 'theme/app_theme.dart';
+import 'utils/app_session.dart';
 import 'utils/server_time_util.dart';
 import 'widgets/premium_motion.dart';
 import 'widgets/responsive_container.dart';
@@ -92,7 +93,11 @@ class DilemmaApp extends StatelessWidget {
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],
-              home: const BottomNavScaffold(),
+              home: ValueListenableBuilder<int>(
+                valueListenable: AppSession.epoch,
+                builder: (context, epoch, _) =>
+                    BottomNavScaffold(key: ValueKey(epoch)),
+              ),
             );
           },
         );

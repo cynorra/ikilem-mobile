@@ -3,23 +3,19 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../config/ad_config.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'analytics_service.dart';
 
 class RewardedStreakService {
-  /// Canlı derlemede `--dart-define=ADMOB_REWARDED_ID=...` ile enjekte edilir.
-  static const _rewardedAdUnitId = String.fromEnvironment(
-    'ADMOB_REWARDED_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/5224354917',
-  );
-
   RewardedAd? _rewardedAd;
   bool _isAdLoaded = false;
 
   void loadRewardedAd() {
+    if (!AdConfig.hasRewarded) return;
     RewardedAd.load(
-      adUnitId: _rewardedAdUnitId,
+      adUnitId: AdConfig.rewardedUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {

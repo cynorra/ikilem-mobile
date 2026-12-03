@@ -11,6 +11,23 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.firebase.crashlytics")
 }
 
+// AdMob uygulama kimliği: -PADMOB_APP_ID=... veya ADMOB_APP_ID ortam değişkeni.
+// Release derlemesinde ZORUNLUDUR (test kimliği ile yayına çıkılamaz).
+// Yalnızca debug derlemede, kimlik verilmezse Google'ın örnek kimliği kullanılır
+// (geliştirme cihazında hesap riski oluşmaması için; pakete girmez).
+val admobAppId: String =
+    ((System.getenv("ADMOB_APP_ID") ?: (project.findProperty("ADMOB_APP_ID") as String?)) ?: "")
+        .trim()
+val isReleaseBuild = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true) || it.contains("bundle", ignoreCase = true)
+}
+if (isReleaseBuild && admobAppId.isEmpty()) {
+    throw GradleException(
+        "ADMOB_APP_ID tanımlı değil. Release derlemesi için gerçek AdMob uygulama kimliğini " +
+            "verin: -PADMOB_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"
+    )
+}
+
 android {
     namespace = "com.cynnora.dilemma"
     compileSdk = 36
@@ -28,6 +45,8 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] =
+            admobAppId.ifEmpty { "ca-app-pub-3940256099942544~3347511713" }
     }
 
     buildTypes {

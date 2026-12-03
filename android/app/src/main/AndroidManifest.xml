@@ -10,10 +10,10 @@
         android:label="İkilem"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- AdMob App ID (Test ID: Canlıya geçerken gerçek App ID ile değiştirilir) -->
+        <!-- AdMob App ID: build.gradle.kts içinde ADMOB_APP_ID'den enjekte edilir -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="${admobAppId}"/>
 
         <!-- Bildirim Kanalı İkonu -->
         <meta-data
@@ -53,6 +53,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- url_launcher: gizlilik politikası ve hesap silme bağlantıları -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

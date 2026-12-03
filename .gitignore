@@ -67,3 +67,6 @@ android/.gradle/
 # Tasarım önizleme çıktıları
 build/preview/
 flutter_*.log
+
+# Claude Code local settings
+.claude/settings.local.json

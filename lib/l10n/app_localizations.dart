@@ -254,18 +254,29 @@ class AppLocalizations {
   String get traitRiskTaker => isTr ? 'Risk alan' : 'Risk-taker';
   String get traitCommunal => isTr ? 'Toplumcu' : 'Communal';
   String get traitIndividualist => isTr ? 'Bireyci' : 'Individualist';
+  String get privacySection =>
+      isTr ? 'GİZLİLİK VE VERİLER' : 'PRIVACY & DATA';
+  String get privacyPolicy => isTr ? 'Gizlilik Politikası' : 'Privacy Policy';
+  String get deleteAccountInfo =>
+      isTr ? 'Hesap silme hakkında' : 'About account deletion';
   String get resetDataButton =>
-      isTr ? 'Verilerimi sıfırla' : 'Reset my data';
+      isTr ? 'Hesabımı ve verilerimi sil' : 'Delete my account & data';
   String get resetDataTitle =>
-      isTr ? 'Verilerini sıfırla' : 'Reset your data';
+      isTr ? 'Hesabın silinsin mi?' : 'Delete your account?';
   String get resetDataMessage => isTr
-      ? 'Tüm oy geçmişin, serin ve profil verilerin kalıcı olarak silinecek. Bu işlem geri alınamaz.'
-      : 'All your vote history, streak, and profile data will be permanently deleted. This cannot be undone.';
+      ? 'Oy geçmişin, serin, puanın, karakter verilerin ve lobi üyeliklerin kalıcı olarak silinir; anonim hesabın kapatılır. Bu işlem geri alınamaz.'
+      : 'Your vote history, streak, score, persona data and lobby memberships will be permanently deleted and your anonymous account closed. This cannot be undone.';
   String get resetDataConfirm =>
-      isTr ? 'Sil ve sıfırla' : 'Delete & reset';
+      isTr ? 'Evet, sil' : 'Yes, delete';
   String get resetDataDone => isTr
-      ? 'Hesap ve veriler sıfırlandı.'
-      : 'Account and data have been reset.';
+      ? 'Hesabın ve verilerin silindi.'
+      : 'Your account and data have been deleted.';
+  String get resetDataFailed => isTr
+      ? 'Silme işlemi tamamlanamadı. İnternetini kontrol edip tekrar dene.'
+      : 'Could not complete deletion. Check your connection and try again.';
+  String get linkOpenFailed => isTr
+      ? 'Bağlantı açılamadı.'
+      : 'Could not open the link.';
 
   // Archetypes
   String archetypeTitle(double pragmatism, double risk, double individualism) {

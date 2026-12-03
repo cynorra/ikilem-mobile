@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/account_deletion_service.dart';
+import '../services/performance_monitor.dart';
+import '../utils/app_session.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/profile_content.dart';
 
@@ -13,6 +15,7 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _confirmAndResetData(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showPremiumDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -35,12 +38,16 @@ class ProfileScreen extends StatelessWidget {
     );
 
     if (confirmed == true) {
-      await AccountDeletionService.deleteEntireUserData();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.resetDataDone)),
-        );
+      String message;
+      try {
+        await AccountDeletionService.deleteEntireUserData();
+        message = l10n.resetDataDone;
+        AppSession.restart();
+      } catch (e, st) {
+        PerformanceMonitor.recordNonFatal(e, st, reason: 'Account deletion');
+        message = l10n.resetDataFailed;
       }
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
