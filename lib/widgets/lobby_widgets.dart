@@ -218,12 +218,14 @@ class LobbyMember {
   final String? choice; // son seçim
   final bool votedToday;
   final bool isAdmin;
+  final bool isMe;
 
   const LobbyMember({
     required this.name,
     this.choice,
     required this.votedToday,
     this.isAdmin = false,
+    this.isMe = false,
   });
 }
 
@@ -543,7 +545,7 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
-          if (!voted && onNudge != null)
+          if (!voted && !member.isMe && onNudge != null)
             TextButton(
               onPressed: () => onNudge!(member.name),
               style: TextButton.styleFrom(

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,13 +76,15 @@ class LobbyScreen extends StatelessWidget {
                 final members =
                     (data['members'] as Map<String, dynamic>?) ?? {};
 
-                final list = members.values.map((raw) {
-                  final m = raw as Map<String, dynamic>;
+                final currentUid = FirebaseAuth.instance.currentUser?.uid;
+                final list = members.entries.map((entry) {
+                  final m = entry.value as Map<String, dynamic>;
                   return LobbyMember(
                     name: (m['name'] ?? l10n.unnamedMember).toString(),
                     choice: m['last_choice']?.toString(),
                     votedToday: m['last_vote_date'] == todayDate,
                     isAdmin: m['role'] == 'admin',
+                    isMe: currentUid != null && entry.key == currentUid,
                   );
                 }).toList();
 

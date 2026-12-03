@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/server_time_util.dart';
 import 'analytics_service.dart';
 import 'performance_monitor.dart';
 
@@ -24,10 +26,26 @@ class LobbyService {
     ).join();
   }
 
+  // Bugün daha önce oy verildiyse yeni/katılınan lobiye anında yansıt
+  Future<({String? choice, String? voteDate})> _todayVoteIfAny() async {
+    try {
+      final today = ServerTimeUtil.getTodayDateString();
+      final prefs = await SharedPreferences.getInstance();
+      final choice = prefs.getString('voted_$today');
+      if (choice != null && choice.isNotEmpty) {
+        return (choice: choice, voteDate: today);
+      }
+    } catch (_) {
+      // Yerel önbellek okunamazsa boş başlat.
+    }
+    return (choice: null, voteDate: null);
+  }
+
   // Yeni Lobi Kur
   Future<String> createLobby(String lobbyName, String userName) async {
     final uid = _auth.currentUser!.uid;
     final code = _generateLobbyCode();
+    final todayVote = await _todayVoteIfAny();
 
     await _firestore.collection('lobbies').doc(code).set({
       'name': lobbyName,
@@ -38,8 +56,8 @@ class LobbyService {
         uid: {
           'name': userName,
           'role': 'admin',
-          'last_choice': null,
-          'last_vote_date': null,
+          'last_choice': todayVote.choice,
+          'last_vote_date': todayVote.voteDate,
         },
       },
     });
@@ -65,12 +83,13 @@ class LobbyService {
       throw const LobbyNotFoundException();
     }
 
+    final todayVote = await _todayVoteIfAny();
     await docRef.update({
       'members.$uid': {
         'name': userName,
         'role': 'member',
-        'last_choice': null,
-        'last_vote_date': null,
+        'last_choice': todayVote.choice,
+        'last_vote_date': todayVote.voteDate,
       },
     });
 
