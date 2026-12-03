@@ -15,7 +15,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _fontDir = 'C:/tools/flutter/bin/cache/artifacts/material_fonts';
+String get _fontDir {
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null && root.isNotEmpty) {
+    return '$root/bin/cache/artifacts/material_fonts';
+  }
+  return 'C:/tools/flutter/bin/cache/artifacts/material_fonts';
+}
 
 Future<void> _loadFonts() async {
   if (!Directory(_fontDir).existsSync()) return; // Yazı tipi yoksa Ahem ile devam et.
