@@ -24,16 +24,41 @@ String get _fontDir {
 }
 
 Future<void> _loadFonts() async {
-  if (!Directory(_fontDir).existsSync()) return; // Yazı tipi yoksa Ahem ile devam et.
-  Future<ByteData> load(String f) async =>
-      ByteData.sublistView(Uint8List.fromList(await File('$_fontDir/$f').readAsBytes()));
-  final roboto = FontLoader('Roboto');
-  for (final f in ['roboto-regular.ttf', 'roboto-medium.ttf', 'roboto-bold.ttf', 'roboto-black.ttf']) {
-    if (File('$_fontDir/$f').existsSync()) roboto.addFont(load(f));
+  final dir = Directory(_fontDir);
+  if (!dir.existsSync()) return; // Yazı tipi yoksa Ahem ile devam et.
+  final files = dir.listSync().whereType<File>().toList();
+  File? findFont(String lowerName) {
+    for (final f in files) {
+      final base = f.uri.pathSegments.last.toLowerCase();
+      if (base == lowerName) return f;
+    }
+    return null;
   }
-  await roboto.load();
-  final icons = FontLoader('MaterialIcons')..addFont(load('materialicons-regular.otf'));
-  await icons.load();
+
+  Future<ByteData> loadFile(File f) async =>
+      ByteData.sublistView(Uint8List.fromList(await f.readAsBytes()));
+
+  final roboto = FontLoader('Roboto');
+  var robotoCount = 0;
+  for (final name in [
+    'roboto-regular.ttf',
+    'roboto-medium.ttf',
+    'roboto-bold.ttf',
+    'roboto-black.ttf',
+  ]) {
+    final f = findFont(name);
+    if (f != null) {
+      roboto.addFont(loadFile(f));
+      robotoCount++;
+    }
+  }
+  if (robotoCount > 0) await roboto.load();
+
+  final iconFile = findFont('materialicons-regular.otf');
+  if (iconFile != null) {
+    final icons = FontLoader('MaterialIcons')..addFont(loadFile(iconFile));
+    await icons.load();
+  }
 }
 
 final _outDir = Platform.environment['PREVIEW_DIR'] ?? 'build/preview';
