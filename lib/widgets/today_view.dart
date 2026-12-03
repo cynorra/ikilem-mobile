@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'dilemma_widgets.dart';
+import 'premium_motion.dart';
 import 'responsive_container.dart';
 
 /// "Bugün" ekranının görünümü. Veri ve Firebase bilgisi içermez, sadece çizer.
@@ -72,32 +73,46 @@ class TodayView extends StatelessWidget {
     );
 
     final vsBadge = AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 220),
       opacity: userChoice == null ? 1.0 : 0.0,
-      child: IgnorePointer(
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: s.surface,
-            shape: BoxShape.circle,
-            border: Border.all(color: s.outlineVariant, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 220),
+        scale: userChoice == null ? 1.0 : 0.72,
+        child: IgnorePointer(
+          child: Container(
+            width: 46,
+            height: 46,
+            padding: const EdgeInsets.all(2.5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: [AppColors.a, AppColors.b],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-            ],
-          ),
-          child: Text(
-            l10n.vsBadge,
-            style: TextStyle(
-              color: s.onSurface,
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.6,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: s.surface,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                l10n.vsBadge,
+                style: TextStyle(
+                  color: s.onSurface,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.6,
+                ),
+              ),
             ),
           ),
         ),
@@ -118,7 +133,7 @@ class TodayView extends StatelessWidget {
                   child: RepaintBoundary(
                     key: shareKey,
                     child: Container(
-                      color: s.surface,
+                      color: Colors.transparent,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -127,10 +142,11 @@ class TodayView extends StatelessWidget {
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 11, vertical: 6),
+                                    horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: s.surfaceContainer,
+                                  color: s.surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: s.outlineVariant),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -159,11 +175,15 @@ class TodayView extends StatelessWidget {
                               if (streak > 0)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
+                                      horizontal: 11, vertical: 6),
                                   decoration: BoxDecoration(
                                     color:
                                         AppColors.gold.withValues(alpha: 0.16),
                                     borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color:
+                                          AppColors.gold.withValues(alpha: 0.3),
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -187,14 +207,8 @@ class TodayView extends StatelessWidget {
                                 ),
                               if (hasVoted && onShare != null) ...[
                                 const SizedBox(width: 8),
-                                IconButton.filledTonal(
-                                  visualDensity: VisualDensity.compact,
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: s.surfaceContainerHigh,
-                                    foregroundColor: s.onSurface,
-                                  ),
-                                  icon: const Icon(Icons.ios_share_rounded,
-                                      size: 19),
+                                PremiumIconPill(
+                                  icon: Icons.ios_share_rounded,
                                   tooltip: l10n.shareStoryTooltip,
                                   onPressed: onShare,
                                 ),
@@ -218,54 +232,78 @@ class TodayView extends StatelessWidget {
                           SizedBox(height: isLandscape ? 10 : 16),
 
                           Expanded(
-                            child: hasVoted
-                                ? (result ?? const SizedBox.shrink())
-                                : Column(
-                                    children: [
-                                      Expanded(
-                                        child: Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            if (isLandscape)
-                                              Row(
-                                                children: [
-                                                  Expanded(child: cardA),
-                                                  const SizedBox(width: 12),
-                                                  Expanded(child: cardB),
-                                                ],
-                                              )
-                                            else
-                                              Column(
-                                                children: [
-                                                  Expanded(child: cardA),
-                                                  const SizedBox(height: 12),
-                                                  Expanded(child: cardB),
-                                                ],
-                                              ),
-                                            vsBadge,
-                                          ],
-                                        ),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 360),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, anim) =>
+                                  FadeTransition(
+                                opacity: anim,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(begin: 0.96, end: 1.0)
+                                      .animate(anim),
+                                  child: child,
+                                ),
+                              ),
+                              child: hasVoted
+                                  ? KeyedSubtree(
+                                      key: const ValueKey('result'),
+                                      child:
+                                          result ?? const SizedBox.shrink(),
+                                    )
+                                  : KeyedSubtree(
+                                      key: const ValueKey('vote'),
+                                      child: Column(
+                                        children: [
+                                          Expanded(
+                                            child: Stack(
+                                              alignment: Alignment.center,
+                                              children: [
+                                                if (isLandscape)
+                                                  Row(
+                                                    children: [
+                                                      Expanded(child: cardA),
+                                                      const SizedBox(width: 12),
+                                                      Expanded(child: cardB),
+                                                    ],
+                                                  )
+                                                else
+                                                  Column(
+                                                    children: [
+                                                      Expanded(child: cardA),
+                                                      const SizedBox(height: 12),
+                                                      Expanded(child: cardB),
+                                                    ],
+                                                  ),
+                                                vsBadge,
+                                              ],
+                                            ),
+                                          ),
+                                          AnimatedSize(
+                                            duration: const Duration(
+                                                milliseconds: 280),
+                                            curve: Curves.easeOutCubic,
+                                            child: showPrediction
+                                                ? Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            top: 12),
+                                                    child: PredictionPanel(
+                                                      value: predictedValue,
+                                                      selectedChoice:
+                                                          userChoice,
+                                                      isSubmitting:
+                                                          isSubmitting,
+                                                      onChanged: onPredict,
+                                                      onSubmit: onSubmit,
+                                                    ),
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ),
+                                        ],
                                       ),
-                                      AnimatedSize(
-                                        duration:
-                                            const Duration(milliseconds: 260),
-                                        curve: Curves.easeOutCubic,
-                                        child: showPrediction
-                                            ? Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 12),
-                                                child: PredictionPanel(
-                                                  value: predictedValue,
-                                                  selectedChoice: userChoice,
-                                                  isSubmitting: isSubmitting,
-                                                  onChanged: onPredict,
-                                                  onSubmit: onSubmit,
-                                                ),
-                                              )
-                                            : const SizedBox.shrink(),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                            ),
                           ),
                         ],
                       ),

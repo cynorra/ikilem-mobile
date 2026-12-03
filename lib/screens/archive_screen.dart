@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../widgets/archive_list.dart';
+import '../widgets/premium_motion.dart';
 
 class ArchiveScreen extends StatelessWidget {
   const ArchiveScreen({super.key});
@@ -17,6 +18,7 @@ class ArchiveScreen extends StatelessWidget {
         : FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(l10n.archiveTitle)),
       body: uid == null
           ? EmptyState(
@@ -32,7 +34,7 @@ class ArchiveScreen extends StatelessWidget {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const BrandedLoader();
                 }
 
                 if (snapshot.hasError) {

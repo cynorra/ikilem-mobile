@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'premium_motion.dart';
 import 'responsive_container.dart';
 
 String deriveTitle(double pragmatism, double risk, double individualism) =>
@@ -46,15 +47,23 @@ class ProfileContent extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          // Karakter Hero Kartı
-          Container(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-            decoration: BoxDecoration(
-              color: s.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: s.outlineVariant),
-            ),
-            child: Column(
+          StaggeredEntrance(
+            index: 0,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+              decoration: BoxDecoration(
+                color: s.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: s.outlineVariant),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -102,27 +111,31 @@ class ProfileContent extends StatelessWidget {
               ],
             ),
           ),
+          ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _Stat(
-                  icon: Icons.local_fire_department_rounded,
-                  accent: AppColors.a,
-                  value: '$streak',
-                  label: l10n.dayStreakLabel,
+          StaggeredEntrance(
+            index: 1,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _Stat(
+                    icon: Icons.local_fire_department_rounded,
+                    accent: AppColors.a,
+                    numericValue: streak,
+                    label: l10n.dayStreakLabel,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Stat(
-                  icon: Icons.bolt_rounded,
-                  accent: AppColors.goldFor(brightness),
-                  value: '$totalScore',
-                  label: l10n.totalScoreLabel,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _Stat(
+                    icon: Icons.bolt_rounded,
+                    accent: AppColors.goldFor(brightness),
+                    numericValue: totalScore,
+                    label: l10n.totalScoreLabel,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           // Karakter Eksenleri Kartı
@@ -311,13 +324,13 @@ class ProfileContent extends StatelessWidget {
 class _Stat extends StatelessWidget {
   final IconData icon;
   final Color accent;
-  final String value;
+  final int numericValue;
   final String label;
 
   const _Stat({
     required this.icon,
     required this.accent,
-    required this.value,
+    required this.numericValue,
     required this.label,
   });
 
@@ -344,13 +357,18 @@ class _Stat extends StatelessWidget {
             child: Icon(icon, color: accent, size: 22),
           ),
           const SizedBox(height: 12),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 32,
-              height: 1,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -1,
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: 0, end: numericValue),
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeOutCubic,
+            builder: (context, val, _) => Text(
+              '$val',
+              style: const TextStyle(
+                fontSize: 32,
+                height: 1,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -1,
+              ),
             ),
           ),
           const SizedBox(height: 4),

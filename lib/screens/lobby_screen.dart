@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/archive_list.dart';
 import '../widgets/lobby_widgets.dart';
+import '../widgets/premium_motion.dart';
 
 class LobbyScreen extends StatelessWidget {
   final String lobbyCode;
@@ -31,6 +32,7 @@ class LobbyScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.lobbyTitle),
         actions: [
@@ -55,7 +57,7 @@ class LobbyScreen extends StatelessWidget {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const BrandedLoader();
                 }
 
                 if (snapshot.hasError ||

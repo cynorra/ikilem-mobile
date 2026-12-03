@@ -8,6 +8,7 @@ import '../services/lobby_service.dart';
 import '../services/performance_monitor.dart';
 import '../widgets/archive_list.dart';
 import '../widgets/lobby_widgets.dart';
+import '../widgets/premium_motion.dart';
 import 'lobby_screen.dart';
 
 /// Lobi sekmesi: lobin yoksa kur / koda katıl, varsa lobi ekranını göster.
@@ -114,7 +115,7 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     final code = _lobbyCode;
     if (code == null) return;
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
+    final ok = await showPremiumDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.leaveLobbyTitle),
@@ -152,7 +153,7 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     final codeCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
-    final result = await showDialog<_LobbyForm>(
+    final result = await showPremiumDialog<_LobbyForm>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
@@ -243,11 +244,15 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: Colors.transparent,
+        body: BrandedLoader(),
+      );
     }
 
     if (Firebase.apps.isEmpty) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.lobbyTitle)),
         body: EmptyState(
           icon: Icons.cloud_off,
@@ -267,6 +272,7 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(l10n.lobbyTitle)),
       body: SafeArea(
         child: LobbyIntro(

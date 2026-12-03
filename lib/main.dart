@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -16,6 +18,7 @@ import 'services/local_notification_service.dart';
 import 'services/performance_monitor.dart';
 import 'theme/app_theme.dart';
 import 'utils/server_time_util.dart';
+import 'widgets/premium_motion.dart';
 import 'widgets/responsive_container.dart';
 
 Future<void> main() async {
@@ -107,6 +110,7 @@ class BottomNavScaffold extends StatefulWidget {
 
 class _BottomNavScaffoldState extends State<BottomNavScaffold> {
   int _currentIndex = 0;
+  int _previousIndex = 0;
   late final String _today;
   late final List<Widget> _screens;
 
@@ -126,7 +130,47 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
     if (idx == _currentIndex) return;
     HapticFeedback.selectionClick();
     PerformanceMonitor.breadcrumb('nav_tab:$idx');
-    setState(() => _currentIndex = idx);
+    setState(() {
+      _previousIndex = _currentIndex;
+      _currentIndex = idx;
+    });
+  }
+
+  Widget _buildAnimatedBody() {
+    final direction = _currentIndex >= _previousIndex ? 1.0 : -1.0;
+
+    return AmbientDilemmaBackdrop(
+      child: Stack(
+        fit: StackFit.expand,
+        children: List.generate(_screens.length, (i) {
+          final active = i == _currentIndex;
+          return IgnorePointer(
+            ignoring: !active,
+            child: AnimatedOpacity(
+              opacity: active ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              child: AnimatedSlide(
+                offset: active
+                    ? Offset.zero
+                    : Offset(direction * -0.025, 0),
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                child: AnimatedScale(
+                  scale: active ? 1.0 : 0.985,
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  child: TickerMode(
+                    enabled: active,
+                    child: _screens[i],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
   }
 
   @override
@@ -135,11 +179,7 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final isWide = Responsive.isWide(context);
-
-    final body = IndexedStack(
-      index: _currentIndex,
-      children: _screens,
-    );
+    final body = _buildAnimatedBody();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -151,43 +191,49 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
       ),
       child: isWide
           ? Scaffold(
+              backgroundColor: s.surface,
               body: Row(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: s.surfaceContainerLow,
-                      border: Border(
-                        right: BorderSide(color: s.outlineVariant, width: 1),
+                  ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: s.surfaceContainerLow.withValues(alpha: 0.88),
+                          border: Border(
+                            right: BorderSide(color: s.outlineVariant, width: 1),
+                          ),
+                        ),
+                        child: NavigationRail(
+                          backgroundColor: Colors.transparent,
+                          selectedIndex: _currentIndex,
+                          onDestinationSelected: _selectTab,
+                          labelType: NavigationRailLabelType.all,
+                          indicatorColor: s.surfaceContainerHighest,
+                          destinations: [
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.bolt_outlined),
+                              selectedIcon: const Icon(Icons.bolt),
+                              label: Text(l10n.navToday),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.groups_outlined),
+                              selectedIcon: const Icon(Icons.groups),
+                              label: Text(l10n.navLobby),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.history_rounded),
+                              selectedIcon: const Icon(Icons.history_rounded),
+                              label: Text(l10n.navArchive),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.person_outline_rounded),
+                              selectedIcon: const Icon(Icons.person_rounded),
+                              label: Text(l10n.navProfile),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    child: NavigationRail(
-                      backgroundColor: Colors.transparent,
-                      selectedIndex: _currentIndex,
-                      onDestinationSelected: _selectTab,
-                      labelType: NavigationRailLabelType.all,
-                      indicatorColor: s.surfaceContainerHighest,
-                      destinations: [
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.bolt_outlined),
-                          selectedIcon: const Icon(Icons.bolt),
-                          label: Text(l10n.navToday),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.groups_outlined),
-                          selectedIcon: const Icon(Icons.groups),
-                          label: Text(l10n.navLobby),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.history_rounded),
-                          selectedIcon: const Icon(Icons.history_rounded),
-                          label: Text(l10n.navArchive),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.person_outline_rounded),
-                          selectedIcon: const Icon(Icons.person_rounded),
-                          label: Text(l10n.navProfile),
-                        ),
-                      ],
                     ),
                   ),
                   Expanded(child: body),
@@ -195,38 +241,46 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
               ),
             )
           : Scaffold(
+              backgroundColor: s.surface,
               body: body,
-              bottomNavigationBar: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: s.outlineVariant, width: 1),
+              bottomNavigationBar: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: s.surfaceContainerLow.withValues(alpha: 0.88),
+                      border: Border(
+                        top: BorderSide(color: s.outlineVariant, width: 1),
+                      ),
+                    ),
+                    child: NavigationBar(
+                      backgroundColor: Colors.transparent,
+                      selectedIndex: _currentIndex,
+                      onDestinationSelected: _selectTab,
+                      destinations: [
+                        NavigationDestination(
+                          icon: const Icon(Icons.bolt_outlined),
+                          selectedIcon: const Icon(Icons.bolt),
+                          label: l10n.navToday,
+                        ),
+                        NavigationDestination(
+                          icon: const Icon(Icons.groups_outlined),
+                          selectedIcon: const Icon(Icons.groups),
+                          label: l10n.navLobby,
+                        ),
+                        NavigationDestination(
+                          icon: const Icon(Icons.history_rounded),
+                          selectedIcon: const Icon(Icons.history_rounded),
+                          label: l10n.navArchive,
+                        ),
+                        NavigationDestination(
+                          icon: const Icon(Icons.person_outline_rounded),
+                          selectedIcon: const Icon(Icons.person_rounded),
+                          label: l10n.navProfile,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                child: NavigationBar(
-                  selectedIndex: _currentIndex,
-                  onDestinationSelected: _selectTab,
-                  destinations: [
-                    NavigationDestination(
-                      icon: const Icon(Icons.bolt_outlined),
-                      selectedIcon: const Icon(Icons.bolt),
-                      label: l10n.navToday,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.groups_outlined),
-                      selectedIcon: const Icon(Icons.groups),
-                      label: l10n.navLobby,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.history_rounded),
-                      selectedIcon: const Icon(Icons.history_rounded),
-                      label: l10n.navArchive,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.person_outline_rounded),
-                      selectedIcon: const Icon(Icons.person_rounded),
-                      label: l10n.navProfile,
-                    ),
-                  ],
                 ),
               ),
             ),

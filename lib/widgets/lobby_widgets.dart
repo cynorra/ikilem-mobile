@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'premium_motion.dart';
 import 'responsive_container.dart';
 
 /// Lobisi olmayanlar için karşılama: kur / katıl.
@@ -27,131 +28,150 @@ class LobbyIntro extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
         children: [
-          // İki zıt taraf: matematiksel olarak tam ortalanmış marka işareti
-          Center(
-            child: SizedBox(
-              width: 212,
-              height: 128,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    left: 0,
-                    child: Container(
-                      width: 122,
-                      height: 122,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.choiceGradient('A'),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.a.withValues(alpha: 0.28),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
+          StaggeredEntrance(
+            index: 0,
+            child: Center(
+              child: SizedBox(
+                width: 212,
+                height: 128,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      child: Container(
+                        width: 122,
+                        height: 122,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.choiceGradient('A'),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            width: 1.4,
                           ),
-                        ],
-                      ),
-                      child: const Text(
-                        'A',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 50,
-                          fontWeight: FontWeight.w900,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.a.withValues(alpha: 0.34),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          'A',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 50,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    child: Container(
-                      width: 122,
-                      height: 122,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.choiceGradient('B'),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: s.surface, width: 5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.b.withValues(alpha: 0.28),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
+                    Positioned(
+                      right: 0,
+                      child: Container(
+                        width: 122,
+                        height: 122,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.choiceGradient('B'),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: s.surface, width: 5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.b.withValues(alpha: 0.34),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          'B',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 50,
+                            fontWeight: FontWeight.w900,
                           ),
-                        ],
-                      ),
-                      child: const Text(
-                        'B',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 50,
-                          fontWeight: FontWeight.w900,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
           const SizedBox(height: 26),
-          Text(
-            l10n.lobbyIntroHeadline,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 30,
-              height: 1.1,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.8,
+          StaggeredEntrance(
+            index: 1,
+            child: Text(
+              l10n.lobbyIntroHeadline,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 30,
+                height: 1.1,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.8,
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            l10n.lobbyIntroBody,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: s.onSurfaceVariant,
-              fontSize: 15.5,
-              height: 1.4,
+          StaggeredEntrance(
+            index: 2,
+            child: Text(
+              l10n.lobbyIntroBody,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: s.onSurfaceVariant,
+                fontSize: 15.5,
+                height: 1.4,
+              ),
             ),
           ),
           const SizedBox(height: 20),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _FeatureChip(
-                icon: Icons.vpn_key_rounded,
-                label: l10n.lobbyChipCode,
-              ),
-              _FeatureChip(
-                icon: Icons.bolt_rounded,
-                label: l10n.lobbyChipLive,
-              ),
-              _FeatureChip(
-                icon: Icons.notifications_active_outlined,
-                label: l10n.lobbyChipNudge,
-              ),
-            ],
+          StaggeredEntrance(
+            index: 3,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _FeatureChip(
+                  icon: Icons.vpn_key_rounded,
+                  label: l10n.lobbyChipCode,
+                ),
+                _FeatureChip(
+                  icon: Icons.bolt_rounded,
+                  label: l10n.lobbyChipLive,
+                ),
+                _FeatureChip(
+                  icon: Icons.notifications_active_outlined,
+                  label: l10n.lobbyChipNudge,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 28),
-          FilledButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add_rounded, size: 20),
-            label: Text(l10n.createLobby),
+          StaggeredEntrance(
+            index: 4,
+            child: PremiumButton(
+              label: l10n.createLobby,
+              icon: Icons.add_rounded,
+              enableSheen: true,
+              loading: busy,
+              onPressed: onCreate,
+            ),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: onJoin,
-            icon: const Icon(Icons.login_rounded, size: 20),
-            label: Text(l10n.joinByCode),
-          ),
-          if (busy)
-            const Padding(
-              padding: EdgeInsets.only(top: 24),
-              child: Center(child: CircularProgressIndicator()),
+          StaggeredEntrance(
+            index: 5,
+            child: PremiumButton(
+              label: l10n.joinByCode,
+              icon: Icons.login_rounded,
+              secondary: true,
+              onPressed: busy ? null : onJoin,
             ),
+          ),
         ],
       ),
     );
@@ -240,161 +260,174 @@ class LobbyRoom extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(20, 18, 14, 18),
-            decoration: BoxDecoration(
-              color: s.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: s.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (lobbyName != null && lobbyName!.trim().isNotEmpty) ...[
-                  Text(
-                    lobbyName!,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Divider(color: s.outlineVariant),
-                  const SizedBox(height: 10),
-                ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.lobbyCodeCardLabel,
-                            style: TextStyle(
-                              color: s.onSurfaceVariant,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            code,
-                            style: const TextStyle(
-                              fontSize: 32,
-                              height: 1.05,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 4,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton.filledTonal(
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(text: code));
-                        HapticFeedback.lightImpact();
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(content: Text(l10n.lobbyCodeCopied)),
-                          );
-                      },
-                      icon: const Icon(Icons.copy_rounded, size: 19),
-                      tooltip: l10n.copyCodeTooltip,
-                    ),
-                    const SizedBox(width: 6),
-                    IconButton.filled(
-                      onPressed: onShare,
-                      icon: const Icon(Icons.ios_share_rounded, size: 19),
-                      tooltip: l10n.shareCodeTooltip,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (voted > 0) ...[
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          StaggeredEntrance(
+            index: 0,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
               decoration: BoxDecoration(
                 color: s.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: s.outlineVariant),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        l10n.lobbySplitLabel,
-                        style: TextStyle(
-                          color: s.onSurfaceVariant,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '$countA A  •  $countB B',
-                        style: TextStyle(
-                          color: s.onSurfaceVariant,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      height: 12,
-                      child: Row(
-                        children: [
-                          if (countA > 0)
-                            Expanded(
-                              flex: countA,
-                              child: Container(color: AppColors.a),
-                            ),
-                          if (countA > 0 && countB > 0)
-                            Container(width: 2, color: s.surface),
-                          if (countB > 0)
-                            Expanded(
-                              flex: countB,
-                              child: Container(color: AppColors.b),
-                            ),
-                        ],
+                  if (lobbyName != null && lobbyName!.trim().isNotEmpty) ...[
+                    Text(
+                      lobbyName!,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 8),
+                    Divider(color: s.outlineVariant),
+                    const SizedBox(height: 10),
+                  ],
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${l10n.percentFormatted(pctA)} A',
-                        style: const TextStyle(
-                          color: AppColors.a,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.lobbyCodeCardLabel,
+                              style: TextStyle(
+                                color: s.onSurfaceVariant,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              code,
+                              style: const TextStyle(
+                                fontSize: 32,
+                                height: 1.05,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 4,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Text(
-                        '${l10n.percentFormatted(pctB)} B',
-                        style: const TextStyle(
-                          color: AppColors.b,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                        ),
+                      PremiumIconPill(
+                        icon: Icons.copy_rounded,
+                        tooltip: l10n.copyCodeTooltip,
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: code));
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(content: Text(l10n.lobbyCodeCopied)),
+                            );
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      PremiumIconPill(
+                        icon: Icons.ios_share_rounded,
+                        tooltip: l10n.shareCodeTooltip,
+                        filled: true,
+                        onPressed: onShare,
                       ),
                     ],
                   ),
                 ],
+              ),
+            ),
+          ),
+          if (voted > 0) ...[
+            const SizedBox(height: 14),
+            StaggeredEntrance(
+              index: 1,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                decoration: BoxDecoration(
+                  color: s.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: s.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          l10n.lobbySplitLabel,
+                          style: TextStyle(
+                            color: s.onSurfaceVariant,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '$countA A  •  $countB B',
+                          style: TextStyle(
+                            color: s.onSurfaceVariant,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        height: 12,
+                        child: Row(
+                          children: [
+                            if (countA > 0)
+                              Expanded(
+                                flex: countA,
+                                child: Container(color: AppColors.a),
+                              ),
+                            if (countA > 0 && countB > 0)
+                              Container(width: 2, color: s.surface),
+                            if (countB > 0)
+                              Expanded(
+                                flex: countB,
+                                child: Container(color: AppColors.b),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${l10n.percentFormatted(pctA)} A',
+                          style: const TextStyle(
+                            color: AppColors.a,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          '${l10n.percentFormatted(pctB)} B',
+                          style: const TextStyle(
+                            color: AppColors.b,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -421,8 +454,11 @@ class LobbyRoom extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          for (final m in members) ...[
-            _MemberTile(member: m, onNudge: onNudge),
+          for (int i = 0; i < members.length; i++) ...[
+            StaggeredEntrance(
+              index: i + 2,
+              child: _MemberTile(member: members[i], onNudge: onNudge),
+            ),
             const SizedBox(height: 8),
           ],
         ],

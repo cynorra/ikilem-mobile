@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'premium_motion.dart';
 import 'responsive_container.dart';
 
-/// Tek bir seçenek kartı: taraf renginde, basma animasyonlu, responsive büyük kart.
+/// Tek bir seçenek kartı: taraf renginde, ışık yansımalı, basma animasyonlu, responsive büyük kart.
 class ChoiceCard extends StatefulWidget {
   final String label; // 'A' veya 'B'
   final String text;
@@ -44,14 +45,14 @@ class _ChoiceCardState extends State<ChoiceCard> {
           widget.onTap != null ? () => setState(() => _pressed = false) : null,
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _pressed ? 0.975 : 1.0,
-        duration: const Duration(milliseconds: 110),
+        scale: _pressed ? 0.968 : (widget.selected ? 1.006 : 1.0),
+        duration: const Duration(milliseconds: 140),
         curve: Curves.easeOutCubic,
         child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 220),
-          opacity: widget.dimmed ? 0.42 : 1.0,
+          duration: const Duration(milliseconds: 240),
+          opacity: widget.dimmed ? 0.40 : 1.0,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
+            duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
               gradient: AppColors.choiceGradient(widget.label),
@@ -59,14 +60,16 @@ class _ChoiceCardState extends State<ChoiceCard> {
               border: Border.all(
                 color: widget.selected
                     ? s.onSurface
-                    : Colors.white.withValues(alpha: 0.14),
-                width: widget.selected ? 3 : 1,
+                    : Colors.white.withValues(alpha: 0.22),
+                width: widget.selected ? 3 : 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: color.withValues(alpha: widget.selected ? 0.34 : 0.16),
-                  blurRadius: widget.selected ? 22 : 14,
-                  offset: const Offset(0, 8),
+                  color: color.withValues(
+                    alpha: widget.selected ? 0.38 : (_pressed ? 0.12 : 0.20),
+                  ),
+                  blurRadius: widget.selected ? 26 : (_pressed ? 10 : 16),
+                  offset: Offset(0, _pressed ? 4 : 10),
                 ),
               ],
             ),
@@ -82,6 +85,44 @@ class _ChoiceCardState extends State<ChoiceCard> {
 
                   return Stack(
                     children: [
+                      // Sol-üst yumuşak radyal ışık parlaması
+                      Positioned(
+                        left: -40,
+                        top: -40,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 180,
+                            height: 180,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.18),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Üst ince ışık kenarı (specular rim)
+                      Positioned(
+                        top: 0,
+                        left: 24,
+                        right: 24,
+                        child: Container(
+                          height: 1.4,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withValues(alpha: 0.0),
+                                Colors.white.withValues(alpha: 0.36),
+                                Colors.white.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                       // Dev harf: dekoratif filigran
                       Positioned(
                         right: -8,
@@ -106,12 +147,20 @@ class _ChoiceCardState extends State<ChoiceCard> {
                               Row(
                                 children: [
                                   Container(
-                                    width: compact ? 28 : 34,
-                                    height: compact ? 28 : 34,
+                                    width: compact ? 28 : 36,
+                                    height: compact ? 28 : 36,
                                     alignment: Alignment.center,
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       color: Colors.white,
                                       shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.12),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
                                     ),
                                     child: Text(
                                       widget.label,
@@ -124,16 +173,33 @@ class _ChoiceCardState extends State<ChoiceCard> {
                                   ),
                                   const Spacer(),
                                   AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 180),
+                                    duration: const Duration(milliseconds: 220),
+                                    switchInCurve: Curves.easeOutBack,
+                                    transitionBuilder: (child, anim) =>
+                                        ScaleTransition(
+                                      scale: anim,
+                                      child: FadeTransition(
+                                        opacity: anim,
+                                        child: child,
+                                      ),
+                                    ),
                                     child: widget.selected
                                         ? Container(
                                             key: const ValueKey('selected'),
                                             padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 4),
+                                                horizontal: 11, vertical: 5),
                                             decoration: BoxDecoration(
                                               color: Colors.white,
                                               borderRadius:
                                                   BorderRadius.circular(20),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.12),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -188,7 +254,7 @@ class _ChoiceCardState extends State<ChoiceCard> {
   }
 }
 
-/// Seçimden sonra açılan kitle tahmini paneli.
+/// Seçimden sonra açılan, slider'a göre dinamik renk geçişli kitle tahmini paneli.
 class PredictionPanel extends StatelessWidget {
   final double value; // A'nın tahmini yüzdesi (0-100)
   final String? selectedChoice;
@@ -212,18 +278,24 @@ class PredictionPanel extends StatelessWidget {
     final a = value.round();
     final choiceColor =
         selectedChoice != null ? AppColors.choice(selectedChoice!) : null;
+    final dynamicTint =
+        Color.lerp(AppColors.b, AppColors.a, (value / 100).clamp(0.0, 1.0))!;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
       decoration: BoxDecoration(
         color: s.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: s.outlineVariant),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: Color.lerp(s.outlineVariant, dynamicTint, 0.25)!,
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: dynamicTint.withValues(alpha: 0.10),
+            blurRadius: 22,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -245,7 +317,7 @@ class PredictionPanel extends StatelessWidget {
               if (selectedChoice != null && choiceColor != null)
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: choiceColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(20),
@@ -309,10 +381,10 @@ class PredictionPanel extends StatelessWidget {
               activeTrackColor: AppColors.a,
               inactiveTrackColor: AppColors.b,
               thumbColor: Colors.white,
-              overlayColor: s.onSurface.withValues(alpha: 0.10),
+              overlayColor: dynamicTint.withValues(alpha: 0.16),
               thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: 13,
-                elevation: 4,
+                enabledThumbRadius: 13.5,
+                elevation: 5,
               ),
               trackShape: const RoundedRectSliderTrackShape(),
             ),
@@ -331,32 +403,16 @@ class PredictionPanel extends StatelessWidget {
                     },
             ),
           ),
-          const SizedBox(height: 4),
-          FilledButton(
-            onPressed: isSubmitting ? null : onSubmit,
-            child: isSubmitting
-                ? SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: s.onPrimary,
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.lock_rounded, size: 18),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          l10n.lockDecision,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: PremiumButton(
+              label: l10n.lockDecision,
+              icon: Icons.lock_rounded,
+              loading: isSubmitting,
+              enableSheen: true,
+              onPressed: isSubmitting ? null : onSubmit,
+            ),
           ),
         ],
       ),
@@ -389,7 +445,6 @@ class ResultPanel extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final l10n = AppLocalizations.of(context);
     final percentB = 100 - percentA;
-    // Çok küçük bir taraf bile okunabilir kalsın.
     final fa = percentA.clamp(24, 76);
     final fb = 100 - fa;
     final delta = predictedA != null ? (predictedA! - percentA).abs() : null;
@@ -432,62 +487,66 @@ class ResultPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: s.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: s.outlineVariant),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.groups_2_outlined, size: 18, color: s.onSurfaceVariant),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  l10n.votesCountLabel(totalVotes),
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: s.onSurfaceVariant,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (predictedA != null) ...[
-                Text(
-                  l10n.yourPredictionA(predictedA!),
-                  style: TextStyle(
-                    color: s.onSurface,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (delta != null && totalVotes > 0) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: (delta <= 5 ? AppColors.success : AppColors.gold)
-                          .withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(12),
+        StaggeredEntrance(
+          index: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: s.outlineVariant),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.groups_2_outlined,
+                    size: 18, color: s.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    l10n.votesCountLabel(totalVotes),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: s.onSurfaceVariant,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
-                    child: Text(
-                      delta == 0 ? l10n.exactHit : l10n.deltaLabel(delta),
-                      style: TextStyle(
-                        color: delta <= 5
-                            ? AppColors.success
-                            : AppColors.goldFor(brightness),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (predictedA != null) ...[
+                  Text(
+                    l10n.yourPredictionA(predictedA!),
+                    style: TextStyle(
+                      color: s.onSurface,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (delta != null && totalVotes > 0) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: (delta <= 5 ? AppColors.success : AppColors.gold)
+                            .withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        delta == 0 ? l10n.exactHit : l10n.deltaLabel(delta),
+                        style: TextStyle(
+                          color: delta <= 5
+                              ? AppColors.success
+                              : AppColors.goldFor(brightness),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ],
-            ],
+            ),
           ),
         ),
       ],
@@ -515,20 +574,20 @@ class _ResultCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 520),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         gradient: AppColors.choiceGradient(label),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
-          color: mine ? s.onSurface : Colors.white.withValues(alpha: 0.14),
-          width: mine ? 3 : 1,
+          color: mine ? s.onSurface : Colors.white.withValues(alpha: 0.20),
+          width: mine ? 3 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: mine ? 0.30 : 0.14),
-            blurRadius: mine ? 20 : 12,
-            offset: const Offset(0, 6),
+            color: color.withValues(alpha: mine ? 0.34 : 0.15),
+            blurRadius: mine ? 24 : 14,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -547,6 +606,42 @@ class _ResultCard extends StatelessWidget {
 
             return Stack(
               children: [
+                Positioned(
+                  left: -30,
+                  top: -30,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            Colors.white.withValues(alpha: 0.16),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  left: 24,
+                  right: 24,
+                  child: Container(
+                    height: 1.3,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.34),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 Positioned(
                   right: -10,
                   bottom: compact ? -22 : -34,
@@ -582,7 +677,7 @@ class _ResultCard extends StatelessWidget {
                                 alignment: Alignment.centerLeft,
                                 child: TweenAnimationBuilder<int>(
                                   tween: IntTween(begin: 0, end: percent),
-                                  duration: const Duration(milliseconds: 650),
+                                  duration: const Duration(milliseconds: 700),
                                   curve: Curves.easeOutCubic,
                                   builder: (context, animatedPercent, _) => Text(
                                     l10n.percentFormatted(animatedPercent),
@@ -601,10 +696,18 @@ class _ResultCard extends StatelessWidget {
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 9, vertical: 4),
+                                    horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.12),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
                                 child: Text(
                                   veryCompact

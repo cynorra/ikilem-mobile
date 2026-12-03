@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_label.dart';
+import 'premium_motion.dart';
 import 'responsive_container.dart';
 
 class ArchiveItem {
@@ -47,7 +48,9 @@ class ArchiveList extends StatelessWidget {
         separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 16 : 10),
         itemBuilder: (context, i) {
           if (i == 0) {
-            return Container(
+            return StaggeredEntrance(
+              index: 0,
+              child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               decoration: BoxDecoration(
                 color: s.surfaceContainerLow,
@@ -133,11 +136,14 @@ class ArchiveList extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             );
           }
 
           final it = items[i - 1];
-          return Container(
+          return StaggeredEntrance(
+            index: i,
+            child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: s.surfaceContainerLow,
@@ -228,6 +234,7 @@ class ArchiveList extends StatelessWidget {
                   ),
               ],
             ),
+          ),
           );
         },
       ),

@@ -121,7 +121,7 @@ class AppTheme {
         displayColor: s.onSurface,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: s.surface,
+        backgroundColor: Colors.transparent,
         foregroundColor: s.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,

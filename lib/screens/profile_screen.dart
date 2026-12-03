@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/account_deletion_service.dart';
+import '../widgets/premium_motion.dart';
 import '../widgets/profile_content.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -12,7 +13,7 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _confirmAndResetData(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showPremiumDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.resetDataTitle),
@@ -51,6 +52,7 @@ class ProfileScreen extends StatelessWidget {
         : FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(l10n.profileTitle)),
       body: uid == null
           ? const ProfileContent(
@@ -67,7 +69,7 @@ class ProfileScreen extends StatelessWidget {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const BrandedLoader();
                 }
 
                 final userData = (snapshot.hasData && snapshot.data!.exists)

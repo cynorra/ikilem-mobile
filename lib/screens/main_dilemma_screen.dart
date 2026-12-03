@@ -17,6 +17,7 @@ import '../utils/locale_helper.dart';
 import '../utils/server_time_util.dart';
 import '../utils/story_share_util.dart';
 import '../widgets/dilemma_ad_banner.dart';
+import '../widgets/premium_motion.dart';
 import '../widgets/result_bar.dart';
 import '../widgets/today_view.dart';
 
@@ -193,7 +194,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
   void _showYesterdayScoreDialog(Map<String, dynamic> result) {
     final brightness = Theme.of(context).brightness;
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showPremiumDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.yesterdaySettledTitle),
@@ -231,11 +232,15 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: Colors.transparent,
+        body: BrandedLoader(),
+      );
     }
 
     if (_questionData == null) {
       return Scaffold(
+        backgroundColor: Colors.transparent,
         body: Center(child: Text(l10n.preparingDilemma)),
       );
     }
@@ -246,6 +251,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
     final optionB = LocaleHelper.extractOptionB(_questionData!, lang: lang);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: TodayView(
           shareKey: _shareKey,
