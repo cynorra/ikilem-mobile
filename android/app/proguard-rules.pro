@@ -17,3 +17,6 @@
 -keep public class com.google.android.gms.ads.** {
    public *;
 }
+
+# Flutter Deferred Components (optional Play Core classes)
+-dontwarn com.google.android.play.core.**
