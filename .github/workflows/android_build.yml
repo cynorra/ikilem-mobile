@@ -54,8 +54,8 @@ jobs:
           ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
         run: |
           if [ -z "$ADMOB_APP_ID" ]; then
-            echo "::error::ADMOB_APP_ID secret tanımlı değil (release için gerçek AdMob kimliği zorunlu)."
-            exit 1
+            echo "::warning::ADMOB_APP_ID secret tanımlı değil; release APK atlandı (test kimliğiyle release üretilmez)."
+            exit 0
           fi
           flutter build apk --release --build-number=${{ github.run_number }} \
             --dart-define=ADMOB_BANNER_ID="$ADMOB_BANNER_ID" \
@@ -69,6 +69,7 @@ jobs:
           retention-days: 14
 
       - name: Upload Release APK Artifact
+        if: hashFiles('build/app/outputs/flutter-apk/app-release.apk') != ''
         uses: actions/upload-artifact@v4
         with:
           name: ikilem-release-apk
