@@ -37,6 +37,7 @@ FEATURES
 
 FAQ
 What kind of app is Dilemma? A would-you-rather style daily poll and prediction game, not a quiz with right or wrong answers.
+Is Dilemma a quiz or trivia game? No. There are no right or wrong answers, so it is closer to a daily question and opinion poll than a trivia quiz.
 Is Dilemma a this or that game? Yes. Every day you choose between two options and compare with everyone else.
 Is Dilemma free? Yes. The app is free and contains ads. A rewarded video ad is optional and only used for streak recovery.
 Do I need an account? No sign-up is required. You play with an anonymous profile. You can delete your account and data inside the app at any time.
@@ -95,5 +96,6 @@ Sources: Semrush US database (exact monthly volumes) and two Google Ads Keyword 
 | polls app / vote app / daily poll | 170 / 110 / 210 (US) | weak; poll/vote are not search hooks |
 | dilemma game / app | 90 / 40 (US) | the brand word alone has ~no search power ("dilemma" 50k bucket is informational: meaning, prisoner's, trolley) |
 | daily dilemma, predict the crowd, daily poll app | ~0 | do not use as keywords |
+| daily trivia questions / daily quiz app | 5k bucket (Ads) / 20 (US) | wrong intent (right/wrong answers); mentioned only in the FAQ as "not a quiz or trivia game", never in title/short/features (Play relevance policy) |
 
 Decision: title leads with the brand plus "Would You Rather"; "Daily" dropped (weak); "predict/guess the crowd" kept only as feature copy, not as a keyword.

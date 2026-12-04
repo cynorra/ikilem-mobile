@@ -31,6 +31,7 @@ ARKADAŞLARINLA OYNA
 
 SIK SORULAN SORULAR
 İkilem nasıl bir uygulama? Doğru ya da yanlış cevabı olmayan günlük bir anket ve tahmin oyunudur.
+İkilem bir quiz ya da bilgi yarışması mı? Hayır. Doğru veya yanlış cevap yoktur; günlük soru ve görüş anketine daha yakındır.
 İkilem ücretsiz mi? Evet. Uygulama ücretsizdir ve reklam içerir. Ödüllü video reklam isteğe bağlıdır, yalnızca seri kurtarmada kullanılır.
 Hesap gerekir mi? Kayıt gerekmez, anonim profille oynarsın. Hesabını ve verilerini uygulama içinden istediğin zaman silebilirsin.
 Günde kaç soru var? Tam bir tane.
