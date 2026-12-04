@@ -94,7 +94,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
 
     // 3. Günün sorusunu Firestore'dan çek; yoksa son aktif soruyu veya offline fallback'i kullan
     if (!hasFirebase) {
-      _questionData = FallbackDilemma.defaultQuestion;
+      _questionData = null; // bağlantı yok: sahte soru göstermek yerine uyarı ekranı
     } else {
       try {
         final doc = await FirebaseFirestore.instance
@@ -122,7 +122,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           st,
           reason: 'Question load fallback',
         );
-        _questionData = FallbackDilemma.defaultQuestion;
+        _questionData = null; // sunucuya ulaşılamadı ve önbellekte soru yok
       }
     }
 
@@ -270,9 +270,43 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
     }
 
     if (_questionData == null) {
+      final scheme = Theme.of(context).colorScheme;
       return Scaffold(
         backgroundColor: Colors.transparent,
-        body: Center(child: Text(l10n.preparingDilemma)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.wifi_off_rounded,
+                    size: 56, color: scheme.onSurfaceVariant),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.noInternetTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.noInternetMessage,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.onSurfaceVariant, height: 1.4),
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: () {
+                    setState(() => _isLoading = true);
+                    _initializeDay();
+                  },
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(l10n.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
 

@@ -196,6 +196,11 @@ class AppLocalizations {
   String nudgedSnack(String name) =>
       isTr ? '$name dürtüldü' : 'Nudged $name';
   String get unnamedMember => isTr ? 'İsimsiz' : 'Anonymous';
+  String get noInternetTitle =>
+      isTr ? 'İnternet bağlantısı yok' : 'No internet connection';
+  String get noInternetMessage => isTr
+      ? 'İkilem, günün sorusunu ve kitle sonuçlarını yüklemek için internete ihtiyaç duyar. Bağlantını kontrol edip tekrar dene.'
+      : 'Dilemma needs an internet connection to load the daily dilemma and crowd results. Check your connection and try again.';
   String get offlineTitle => isTr ? 'Bağlanılamadı' : 'Offline';
   String get lobbyOfflineMessage => isTr
       ? 'Lobi için internet bağlantısı gerekiyor. Birazdan tekrar dene.'
