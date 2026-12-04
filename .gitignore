@@ -70,3 +70,4 @@ flutter_*.log
 
 # Claude Code local settings
 .claude/settings.local.json
+store/gemini_rejected/
