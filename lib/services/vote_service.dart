@@ -4,6 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../utils/streak_util.dart';
 import 'performance_monitor.dart';
 
 class VoteService {
@@ -50,9 +51,16 @@ class VoteService {
     });
 
     // 4. Kullanıcı profilindeki streak sayacını güncelle (1 yazma)
-    await _firestore.collection('users').doc(user.uid).set({
+    // Dün oy verdiyse seri artar; aradan gün geçtiyse 1'den başlar.
+    final userRef = _firestore.collection('users').doc(user.uid);
+    final userData = (await userRef.get()).data();
+    await userRef.set({
       'last_vote_date': todayDate,
-      'streak': FieldValue.increment(1),
+      'streak': StreakUtil.nextStreak(
+        (userData?['streak'] as num?)?.toInt() ?? 0,
+        userData?['last_vote_date'] as String?,
+        todayDate,
+      ),
     }, SetOptions(merge: true));
 
     // 5. Aktif bir lobideyse lobi üye kaydını anlık güncelle (best-effort)

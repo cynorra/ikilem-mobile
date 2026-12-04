@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import '../services/analytics_service.dart';
 import '../services/performance_monitor.dart';
+import '../services/rewarded_streak_service.dart';
 import '../services/settlement_service.dart';
 import '../services/vote_service.dart';
 import '../theme/app_theme.dart';
@@ -15,6 +16,7 @@ import '../utils/date_label.dart';
 import '../utils/fallback_dilemma.dart';
 import '../utils/locale_helper.dart';
 import '../utils/server_time_util.dart';
+import '../utils/streak_util.dart';
 import '../utils/story_share_util.dart';
 import '../widgets/dilemma_ad_banner.dart';
 import '../widgets/premium_motion.dart';
@@ -32,6 +34,13 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
   final GlobalKey _shareKey = GlobalKey();
   VoteService? _voteService;
   SettlementService? _settlementService;
+  RewardedStreakService? _rewardedService;
+
+  @override
+  void dispose() {
+    _rewardedService?.dispose();
+    super.dispose();
+  }
 
   late String _todayDate;
   late String _yesterdayDate;
@@ -130,8 +139,29 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
       if (uid == null) return;
       final doc =
           await FirebaseFirestore.instance.collection('users').doc(uid).get();
-      final streak = (doc.data()?['streak'] as num?)?.toInt() ?? 0;
-      if (mounted) setState(() => _streak = streak);
+      final raw = (doc.data()?['streak'] as num?)?.toInt() ?? 0;
+      final lastVote = doc.data()?['last_vote_date'] as String?;
+      if (mounted) {
+        setState(() => _streak = StreakUtil.effective(raw, lastVote, _todayDate));
+      }
+
+      // Seri bozulduysa günde bir kez ödüllü reklamla kurtarma teklif et.
+      if (!_hasVotedToday &&
+          StreakUtil.isRecoverable(raw, lastVote, _todayDate)) {
+        final prefs = await SharedPreferences.getInstance();
+        final key = 'streak_offer_$_todayDate';
+        if (prefs.getBool(key) != true) {
+          await prefs.setBool(key, true);
+          if (!mounted) return;
+          _rewardedService ??= RewardedStreakService();
+          _rewardedService!.offerRecovery(
+            context,
+            lostStreak: raw,
+            today: _todayDate,
+            onChanged: _loadStreak,
+          );
+        }
+      }
     } catch (_) {
       // Seri gösterimi isteğe bağlı: hata olursa sessizce geç.
     }

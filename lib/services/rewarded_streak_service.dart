@@ -6,34 +6,60 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../config/ad_config.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../utils/streak_util.dart';
+import '../widgets/premium_motion.dart';
 import 'analytics_service.dart';
 
+/// Seri bozulduğunda ödüllü reklam izleyerek seriyi kurtarma akışı.
+///
+/// Reklam yüklenemezse (kimlik yok, dolum yok, çevrimdışı) kullanıcıya hiçbir
+/// şey gösterilmez; seri sessizce sıfırlanmış sayılır.
 class RewardedStreakService {
   RewardedAd? _rewardedAd;
-  bool _isAdLoaded = false;
+  bool _loading = false;
 
-  void loadRewardedAd() {
-    if (!AdConfig.hasRewarded) return;
+  /// Reklamı yükler; hazır olunca [onReady] çağrılır.
+  void _load(VoidCallback onReady) {
+    if (!AdConfig.hasRewarded || _loading || _rewardedAd != null) return;
+    _loading = true;
     RewardedAd.load(
       adUnitId: AdConfig.rewardedUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
+          _loading = false;
           _rewardedAd = ad;
-          _isAdLoaded = true;
+          onReady();
         },
         onAdFailedToLoad: (err) {
-          _isAdLoaded = false;
+          _loading = false;
+          debugPrint('[AdMob] Rewarded load failed: ${err.code} ${err.message}');
         },
       ),
     );
   }
 
-  void showStreakRecoveryDialog(BuildContext context, int lostStreak) {
-    if (!_isAdLoaded || _rewardedAd == null) return;
-    final l10n = AppLocalizations.of(context);
+  /// Seri kurtarılabilir durumdaysa reklamı yükler ve hazır olunca teklifi gösterir.
+  void offerRecovery(
+    BuildContext context, {
+    required int lostStreak,
+    required String today,
+    required VoidCallback onChanged,
+  }) {
+    _load(() {
+      if (!context.mounted) return;
+      _showDialog(context, lostStreak, today, onChanged);
+    });
+  }
 
-    showDialog(
+  void _showDialog(
+    BuildContext context,
+    int lostStreak,
+    String today,
+    VoidCallback onChanged,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    showPremiumDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
@@ -41,13 +67,16 @@ class RewardedStreakService {
         content: Text(l10n.streakLostBody(lostStreak)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx),
+            onPressed: () {
+              Navigator.pop(ctx);
+              _write({'streak': 0}).then((_) => onChanged());
+            },
             child: Text(l10n.startFresh),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              _playAdAndRecoverStreak(context, lostStreak);
+              _playAdAndRecover(context, lostStreak, today, onChanged);
             },
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.a,
@@ -60,33 +89,52 @@ class RewardedStreakService {
     );
   }
 
-  void _playAdAndRecoverStreak(BuildContext context, int previousStreak) {
+  void _playAdAndRecover(
+    BuildContext context,
+    int previousStreak,
+    String today,
+    VoidCallback onChanged,
+  ) {
+    final ad = _rewardedAd;
+    if (ad == null) return;
+    _rewardedAd = null;
     final l10n = AppLocalizations.of(context);
-    _rewardedAd?.show(
-      onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
-        final uid = FirebaseAuth.instance.currentUser?.uid;
-        if (uid == null) return;
+    final messenger = ScaffoldMessenger.of(context);
 
-        // Firestore'da seriyi eski değerine geri döndür
-        await FirebaseFirestore.instance.collection('users').doc(uid).set({
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) => ad.dispose(),
+      onAdFailedToShowFullScreenContent: (ad, err) => ad.dispose(),
+    );
+    ad.show(
+      onUserEarnedReward: (AdWithoutView adView, RewardItem reward) async {
+        // Seriyi eski değerine döndür; bugün oy verince devam eder.
+        await _write({
           'streak': previousStreak,
-        }, SetOptions(merge: true));
-
+          'last_vote_date': StreakUtil.previousDay(today),
+        });
         await AnalyticsService.logStreakRecovered(previousStreak);
-
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.streakRecoveredSnack(previousStreak)),
-              backgroundColor: AppColors.success,
-            ),
-          );
-        }
+        onChanged();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.streakRecoveredSnack(previousStreak)),
+            backgroundColor: AppColors.success,
+          ),
+        );
       },
     );
   }
 
+  Future<void> _write(Map<String, Object> data) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .set(data, SetOptions(merge: true));
+  }
+
   void dispose() {
     _rewardedAd?.dispose();
+    _rewardedAd = null;
   }
 }

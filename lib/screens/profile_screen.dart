@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../services/account_deletion_service.dart';
 import '../services/performance_monitor.dart';
 import '../utils/app_session.dart';
+import '../utils/server_time_util.dart';
+import '../utils/streak_util.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/profile_content.dart';
 
@@ -87,7 +89,11 @@ class ProfileScreen extends StatelessWidget {
                     (userData['traits'] as Map<String, dynamic>?) ?? {};
 
                 return ProfileContent(
-                  streak: (userData['streak'] as num?)?.toInt() ?? 0,
+                  streak: StreakUtil.effective(
+                    (userData['streak'] as num?)?.toInt() ?? 0,
+                    userData['last_vote_date'] as String?,
+                    ServerTimeUtil.getTodayDateString(),
+                  ),
                   totalScore: (userData['total_score'] as num?)?.toInt() ?? 0,
                   pragmatism: (traits['pragmatism'] as num?)?.toDouble() ?? 0,
                   risk: (traits['risk'] as num?)?.toDouble() ?? 0,
