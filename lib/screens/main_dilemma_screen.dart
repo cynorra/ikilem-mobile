@@ -150,14 +150,15 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           StreakUtil.isRecoverable(raw, lastVote, _todayDate)) {
         final prefs = await SharedPreferences.getInstance();
         final key = 'streak_offer_$_todayDate';
-        if (prefs.getBool(key) != true) {
-          await prefs.setBool(key, true);
-          if (!mounted) return;
+        if (prefs.getBool(key) != true && mounted) {
           _rewardedService ??= RewardedStreakService();
           _rewardedService!.offerRecovery(
             context,
             lostStreak: raw,
             today: _todayDate,
+            // Bayrak sadece diyalog gerçekten gösterilince işaretlenir;
+            // dolum olmayan günde teklif boşa harcanmaz.
+            onShown: () => prefs.setBool(key, true),
             onChanged: _loadStreak,
           );
         }

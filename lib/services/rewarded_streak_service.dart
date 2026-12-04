@@ -45,9 +45,11 @@ class RewardedStreakService {
     required int lostStreak,
     required String today,
     required VoidCallback onChanged,
+    VoidCallback? onShown,
   }) {
     _load(() {
       if (!context.mounted) return;
+      onShown?.call();
       _showDialog(context, lostStreak, today, onChanged);
     });
   }
