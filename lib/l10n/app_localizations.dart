@@ -254,6 +254,33 @@ class AppLocalizations {
   String get traitRiskTaker => isTr ? 'Risk alan' : 'Risk-taker';
   String get traitCommunal => isTr ? 'Toplumcu' : 'Communal';
   String get traitIndividualist => isTr ? 'Bireyci' : 'Individualist';
+  String get accountSection => isTr ? 'HESAP' : 'ACCOUNT';
+  String get accountAnonymousInfo => isTr
+      ? 'Şu an anonim oynuyorsun. Serini ve puanını yeni telefonda ya da yeniden kurulumda kaybetmemek için Google hesabını bağlayabilirsin (isteğe bağlı).'
+      : 'You are playing anonymously. Link your Google account (optional) to keep your streak and score on a new phone or after reinstalling.';
+  String get continueWithGoogle =>
+      isTr ? 'Google ile bağla' : 'Continue with Google';
+  String accountLinkedAs(String email) =>
+      isTr ? 'Google ile bağlı: $email' : 'Linked with Google: $email';
+  String get signOutButton => isTr ? 'Çıkış yap' : 'Sign out';
+  String get signOutTitle => isTr ? 'Çıkış yapılsın mı?' : 'Sign out?';
+  String get signOutMessage => isTr
+      ? 'Yeni bir anonim hesapla devam edersin. İlerlemen Google hesabında saklı kalır; tekrar bağlanınca geri gelir.'
+      : 'You will continue with a new anonymous account. Your progress stays saved on your Google account and returns when you sign in again.';
+  String get linkDone => isTr
+      ? 'Google hesabın bağlandı. İlerlemen güvende.'
+      : 'Google account linked. Your progress is safe.';
+  String get linkFailed => isTr
+      ? 'Google ile bağlanılamadı. Daha sonra tekrar dene.'
+      : 'Could not sign in with Google. Please try again later.';
+  String get switchAccountTitle =>
+      isTr ? 'Bu Google hesabının ilerlemesi var' : 'This Google account has progress';
+  String get switchAccountMessage => isTr
+      ? 'Bu Google hesabı daha önce kullanılmış. Ona geçersen şu anki anonim ilerlemen bırakılır ve Google hesabındaki seri ile puanın yüklenir.'
+      : 'This Google account was used before. If you switch to it, your current anonymous progress is left behind and the streak and score on the Google account are loaded.';
+  String get switchAccountConfirm =>
+      isTr ? 'Hesaba geç' : 'Switch account';
+  String get signedOutDone => isTr ? 'Çıkış yapıldı.' : 'Signed out.';
   String get privacySection =>
       isTr ? 'GİZLİLİK VE VERİLER' : 'PRIVACY & DATA';
   String get privacyPolicy => isTr ? 'Gizlilik Politikası' : 'Privacy Policy';

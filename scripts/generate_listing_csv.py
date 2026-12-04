@@ -33,12 +33,12 @@ SIK SORULAN SORULAR
 İkilem nasıl bir uygulama? Doğru ya da yanlış cevabı olmayan günlük bir anket ve tahmin oyunudur.
 İkilem bir quiz ya da bilgi yarışması mı? Hayır. Doğru veya yanlış cevap yoktur; günlük soru ve görüş anketine daha yakındır.
 İkilem ücretsiz mi? Evet. Uygulama ücretsizdir ve reklam içerir. Ödüllü video reklam isteğe bağlıdır, yalnızca seri kurtarmada kullanılır.
-Hesap gerekir mi? Kayıt gerekmez, anonim profille oynarsın. Hesabını ve verilerini uygulama içinden istediğin zaman silebilirsin.
+Hesap gerekir mi? Kayıt gerekmez, anonim profille oynarsın; istersen Google hesabını bağlayıp serini yeni telefonda koruyabilirsin. Hesabını ve verilerini uygulama içinden istediğin zaman silebilirsin.
 Günde kaç soru var? Tam bir tane.
 Çevrimdışı oynanır mı? Günün sorusunu ve kitle sonuçlarını yüklemek için internet gerekir.
 
 GİZLİLİK
-Anonim oyun, e-posta veya telefon numarası gerekmez. Oylar, seri ve lobi verileri oyunu sunmak için saklanır ve Profil ekranından silinebilir. Gizlilik politikası: https://cynorra.github.io/ikilem/privacy-policy.html
+Anonim oyun, kayıt gerekmez; Google hesabı bağlamak isteğe bağlıdır (e-postan yalnızca oturum açmak için kullanılır). Oylar, seri ve lobi verileri oyunu sunmak için saklanır ve Profil ekranından silinebilir. Gizlilik politikası: https://cynorra.github.io/ikilem/privacy-policy.html
 
 Arkadaşların hangi tarafta, toplum ne düşünüyor? Bugünün ikilemi seni bekliyor.'''
 

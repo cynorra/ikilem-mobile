@@ -25,6 +25,9 @@ class ProfileContent extends StatelessWidget {
   final double risk;
   final double individualism;
   final VoidCallback? onReset;
+  final String? accountEmail;
+  final VoidCallback? onLinkGoogle;
+  final VoidCallback? onSignOut;
 
   const ProfileContent({
     super.key,
@@ -34,6 +37,9 @@ class ProfileContent extends StatelessWidget {
     required this.risk,
     required this.individualism,
     this.onReset,
+    this.accountEmail,
+    this.onLinkGoogle,
+    this.onSignOut,
   });
 
   @override
@@ -307,6 +313,55 @@ class ProfileContent extends StatelessWidget {
             },
           ),
           const SizedBox(height: 16),
+          if (onLinkGoogle != null || onSignOut != null) ...[
+            Container(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              decoration: BoxDecoration(
+                color: s.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: s.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.accountSection,
+                    style: TextStyle(
+                      color: s.onSurfaceVariant,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (accountEmail != null) ...[
+                    Text(
+                      l10n.accountLinkedAs(accountEmail!),
+                      style: TextStyle(color: s.onSurface, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: onSignOut,
+                      icon: const Icon(Icons.logout_rounded),
+                      label: Text(l10n.signOutButton),
+                    ),
+                  ] else ...[
+                    Text(
+                      l10n.accountAnonymousInfo,
+                      style: TextStyle(color: s.onSurfaceVariant, height: 1.4),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: onLinkGoogle,
+                      icon: const Icon(Icons.account_circle_outlined),
+                      label: Text(l10n.continueWithGoogle),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           // Gizlilik ve Veriler
           Container(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),

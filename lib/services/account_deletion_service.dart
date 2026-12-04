@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'account_link_service.dart';
 import 'performance_monitor.dart';
 
 /// Kullanıcının tüm uzak ve yerel verisini siler (Play "hesap silme" gereksinimi).
@@ -57,11 +58,20 @@ class AccountDeletionService {
     // 3. Ana kullanıcı profil dokümanını sil
     await firestore.collection('users').doc(uid).delete();
 
-    // 4. Firebase Auth kullanıcısını sil
-    await user.delete();
+    // 4. Firebase Auth kullanıcısını sil (Google bağlıysa yeniden doğrulama gerekebilir)
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'requires-recent-login') rethrow;
+      await AccountLinkService.reauthenticate();
+      await FirebaseAuth.instance.currentUser!.delete();
+    }
 
     // 5. Yerel verileri temizle ve yeni anonim oturum aç
     await prefs.clear();
+    try {
+      await AccountLinkService.signOutGoogleOnly();
+    } catch (_) {}
     await FirebaseAuth.instance.signInAnonymously();
   }
 }

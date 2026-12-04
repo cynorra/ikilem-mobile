@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/account_deletion_service.dart';
+import '../services/account_link_service.dart';
 import '../services/performance_monitor.dart';
 import '../utils/app_session.dart';
 import '../utils/server_time_util.dart';
@@ -50,6 +51,80 @@ class ProfileScreen extends StatelessWidget {
         message = l10n.resetDataFailed;
       }
       messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _linkGoogle(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    String? message;
+    try {
+      final result = await AccountLinkService.linkGoogle(
+        confirmSwitch: () async =>
+            await showPremiumDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(l10n.switchAccountTitle),
+                content: Text(l10n.switchAccountMessage),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(l10n.cancel),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(l10n.switchAccountConfirm),
+                  ),
+                ],
+              ),
+            ) ==
+            true,
+      );
+      switch (result) {
+        case LinkResult.linked:
+        case LinkResult.switched:
+          message = l10n.linkDone;
+          AppSession.restart();
+        case LinkResult.cancelled:
+          break;
+        case LinkResult.failed:
+          message = l10n.linkFailed;
+      }
+    } catch (e, st) {
+      PerformanceMonitor.recordNonFatal(e, st, reason: 'Google link');
+      message = l10n.linkFailed;
+    }
+    if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _signOut(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showPremiumDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.signOutTitle),
+        content: Text(l10n.signOutMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.signOutButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await AccountLinkService.signOut();
+      AppSession.restart();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.signedOutDone)));
+    } catch (e, st) {
+      PerformanceMonitor.recordNonFatal(e, st, reason: 'Sign out');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.linkFailed)));
     }
   }
 
@@ -100,6 +175,14 @@ class ProfileScreen extends StatelessWidget {
                   individualism:
                       (traits['individualism'] as num?)?.toDouble() ?? 0,
                   onReset: () => _confirmAndResetData(context),
+                  accountEmail:
+                      AccountLinkService.isLinked ? AccountLinkService.email : null,
+                  onLinkGoogle: AccountLinkService.isLinked
+                      ? null
+                      : () => _linkGoogle(context),
+                  onSignOut: AccountLinkService.isLinked
+                      ? () => _signOut(context)
+                      : null,
                 );
               },
             ),

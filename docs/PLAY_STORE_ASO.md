@@ -29,7 +29,7 @@ Yes. Create a private lobby, share the 6-character code, and everyone answers th
 FEATURES
 - One new dilemma every day at 12:00, available in English and Turkish.
 - Crowd prediction score: the closer your guess, the higher your points.
-- Daily streak tracking, with an optional rewarded video ad to recover a missed streak.
+- Daily streak tracking, with an optional rewarded video ad to recover a missed streak and optional Google sign-in to keep your progress on a new phone.
 - Private friend lobbies with live results and a friendly nudge.
 - Personality profile that sharpens as you vote (for example idealist vs pragmatist).
 - Archive of your past decisions and scores.
@@ -40,12 +40,12 @@ What kind of app is Dilemma? A would-you-rather style daily poll and prediction 
 Is Dilemma a quiz or trivia game? No. There are no right or wrong answers, so it is closer to a daily question and opinion poll than a trivia quiz.
 Is Dilemma a this or that game? Yes. Every day you choose between two options and compare with everyone else.
 Is Dilemma free? Yes. The app is free and contains ads. A rewarded video ad is optional and only used for streak recovery.
-Do I need an account? No sign-up is required. You play with an anonymous profile. You can delete your account and data inside the app at any time.
+Do I need an account? No sign-up is required. You play with an anonymous profile and can optionally link a Google account to keep your streak on a new phone. You can delete your account and data inside the app at any time.
 How many questions per day? Exactly one, so it fits any routine.
 Can I play offline? An internet connection is needed to load the daily dilemma and crowd results.
 
 PRIVACY
-Anonymous play, no email or phone number required. Votes, streak and lobby data are stored to provide the game, and you can delete them from the Profile screen. Privacy policy: https://cynorra.github.io/ikilem/privacy-policy.html
+Anonymous play, no sign-up required; linking a Google account is optional (then your Google e-mail is used only for sign-in). Votes, streak and lobby data are stored to provide the game, and you can delete them from the Profile screen. Privacy policy: https://cynorra.github.io/ikilem/privacy-policy.html
 
 Looking for a would you rather game, a this or that game, or a fun way to compare choices with friends? Today's dilemma is waiting.
 ```
