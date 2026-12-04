@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -30,7 +32,7 @@ if (isReleaseBuild && admobAppId.isEmpty()) {
 
 // Release imzası: android/key.properties (depoda tutulmaz; CI secret'tan üretir).
 // Dosya yoksa release debug anahtarıyla imzalanır (yalnızca yerel deneme, Play'e yüklenemez).
-val keystoreProps = java.util.Properties().apply {
+val keystoreProps = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
