@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../config/ad_config.dart';
+import '../services/consent_service.dart';
 
 class DilemmaAdBanner extends StatefulWidget {
   const DilemmaAdBanner({super.key});
@@ -17,7 +18,19 @@ class _DilemmaAdBannerState extends State<DilemmaAdBanner> {
   @override
   void initState() {
     super.initState();
-    if (AdConfig.hasBanner) _loadAd();
+    if (!AdConfig.hasBanner) return;
+    if (ConsentService.adsReady.value) {
+      _loadAd();
+    } else {
+      // Onay formu/SDK başlatma bitene kadar reklam isteği atma.
+      ConsentService.adsReady.addListener(_onAdsReady);
+    }
+  }
+
+  void _onAdsReady() {
+    if (!ConsentService.adsReady.value || _bannerAd != null) return;
+    ConsentService.adsReady.removeListener(_onAdsReady);
+    _loadAd();
   }
 
   void _loadAd() {
@@ -43,6 +56,7 @@ class _DilemmaAdBannerState extends State<DilemmaAdBanner> {
 
   @override
   void dispose() {
+    ConsentService.adsReady.removeListener(_onAdsReady);
     _bannerAd?.dispose();
     super.dispose();
   }

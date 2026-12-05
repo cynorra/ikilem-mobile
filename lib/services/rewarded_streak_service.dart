@@ -1,3 +1,4 @@
+import 'consent_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,12 @@ class RewardedStreakService {
 
   /// Reklamı yükler; hazır olunca [onReady] çağrılır.
   void _load(VoidCallback onReady) {
-    if (!AdConfig.hasRewarded || _loading || _rewardedAd != null) return;
+    if (!AdConfig.hasRewarded ||
+        !ConsentService.adsReady.value ||
+        _loading ||
+        _rewardedAd != null) {
+      return;
+    }
     _loading = true;
     RewardedAd.load(
       adUnitId: AdConfig.rewardedUnitId,
@@ -33,7 +39,9 @@ class RewardedStreakService {
         },
         onAdFailedToLoad: (err) {
           _loading = false;
-          debugPrint('[AdMob] Rewarded load failed: ${err.code} ${err.message}');
+          debugPrint(
+            '[AdMob] Rewarded load failed: ${err.code} ${err.message}',
+          );
         },
       ),
     );

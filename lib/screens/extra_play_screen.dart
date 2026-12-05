@@ -1,3 +1,4 @@
+import '../services/consent_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -68,7 +69,12 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
   }
 
   void _loadAd() {
-    if (!AdConfig.hasRewarded || _adLoading || _ad != null) return;
+    if (!AdConfig.hasRewarded ||
+        !ConsentService.adsReady.value ||
+        _adLoading ||
+        _ad != null) {
+      return;
+    }
     _adLoading = true;
     RewardedAd.load(
       adUnitId: AdConfig.rewardedUnitId,
@@ -122,8 +128,9 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
     final ad = _ad;
     if (ad == null) {
       _loadAd();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.extraAdUnavailable)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.extraAdUnavailable)));
       return;
     }
     _ad = null;
@@ -131,10 +138,12 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
       onAdDismissedFullScreenContent: (ad) => ad.dispose(),
       onAdFailedToShowFullScreenContent: (ad, err) => ad.dispose(),
     );
-    ad.show(onUserEarnedReward: (_, _) async {
-      await ExtraPlayService.addBonus();
-      if (mounted) _loadNext();
-    });
+    ad.show(
+      onUserEarnedReward: (_, _) async {
+        await ExtraPlayService.addBonus();
+        if (mounted) _loadNext();
+      },
+    );
   }
 
   @override
@@ -207,40 +216,42 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            LayoutBuilder(builder: (context, c) {
-              final wide = c.maxWidth > 560;
-              final cardA = SizedBox(
-                height: 150,
-                child: ChoiceCard(
-                  label: 'A',
-                  text: a,
-                  selected: _choice == 'A',
-                  dimmed: _choice == 'B',
-                  onTap: done || _busy ? null : () => _vote('A'),
-                ),
-              );
-              final cardB = SizedBox(
-                height: 150,
-                child: ChoiceCard(
-                  label: 'B',
-                  text: b,
-                  selected: _choice == 'B',
-                  dimmed: _choice == 'A',
-                  onTap: done || _busy ? null : () => _vote('B'),
-                ),
-              );
-              return wide
-                  ? Row(children: [
-                      Expanded(child: cardA),
-                      const SizedBox(width: 12),
-                      Expanded(child: cardB),
-                    ])
-                  : Column(children: [
-                      cardA,
-                      const SizedBox(height: 12),
-                      cardB,
-                    ]);
-            }),
+            LayoutBuilder(
+              builder: (context, c) {
+                final wide = c.maxWidth > 560;
+                final cardA = SizedBox(
+                  height: 150,
+                  child: ChoiceCard(
+                    label: 'A',
+                    text: a,
+                    selected: _choice == 'A',
+                    dimmed: _choice == 'B',
+                    onTap: done || _busy ? null : () => _vote('A'),
+                  ),
+                );
+                final cardB = SizedBox(
+                  height: 150,
+                  child: ChoiceCard(
+                    label: 'B',
+                    text: b,
+                    selected: _choice == 'B',
+                    dimmed: _choice == 'A',
+                    onTap: done || _busy ? null : () => _vote('B'),
+                  ),
+                );
+                return wide
+                    ? Row(
+                        children: [
+                          Expanded(child: cardA),
+                          const SizedBox(width: 12),
+                          Expanded(child: cardB),
+                        ],
+                      )
+                    : Column(
+                        children: [cardA, const SizedBox(height: 12), cardB],
+                      );
+              },
+            ),
             const SizedBox(height: 16),
             if (!done)
               Text(
@@ -282,17 +293,23 @@ class _CrowdBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('${l10n.percentFormatted(pctA)} A',
-                style: const TextStyle(
-                    color: AppColors.a,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900)),
+            Text(
+              '${l10n.percentFormatted(pctA)} A',
+              style: const TextStyle(
+                color: AppColors.a,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
             const Spacer(),
-            Text('B ${l10n.percentFormatted(100 - pctA)}',
-                style: const TextStyle(
-                    color: AppColors.b,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900)),
+            Text(
+              'B ${l10n.percentFormatted(100 - pctA)}',
+              style: const TextStyle(
+                color: AppColors.b,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -301,14 +318,18 @@ class _CrowdBar extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             height: 10,
-            child: Row(children: [
-              Expanded(
+            child: Row(
+              children: [
+                Expanded(
                   flex: pctA.clamp(1, 99),
-                  child: Container(color: AppColors.a)),
-              Expanded(
+                  child: Container(color: AppColors.a),
+                ),
+                Expanded(
                   flex: (100 - pctA).clamp(1, 99),
-                  child: Container(color: AppColors.b)),
-            ]),
+                  child: Container(color: AppColors.b),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -345,15 +366,21 @@ class _Message extends StatelessWidget {
             Icon(icon, size: 52, color: s.onSurfaceVariant),
             const SizedBox(height: 14),
             if (title != null) ...[
-              Text(title!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w800)),
+              Text(
+                title!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 8),
             ],
-            Text(text,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: s.onSurfaceVariant, height: 1.4)),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: s.onSurfaceVariant, height: 1.4),
+            ),
             if (action != null) ...[const SizedBox(height: 20), action!],
           ],
         ),

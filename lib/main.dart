@@ -15,6 +15,7 @@ import 'screens/lobby_hub_screen.dart';
 import 'screens/main_dilemma_screen.dart';
 import 'screens/profile_screen.dart';
 import 'services/backend_health_service.dart';
+import 'services/consent_service.dart';
 import 'services/local_notification_service.dart';
 import 'services/performance_monitor.dart';
 import 'theme/app_theme.dart';
@@ -52,7 +53,12 @@ Future<void> main() async {
 
 Future<void> _initBackgroundServices() async {
   try {
-    await MobileAds.instance.initialize();
+    // AB/UK onayı (UMP) önce; onay yoksa reklam SDK'sı başlatılmaz.
+    final canRequestAds = await ConsentService.gatherConsent();
+    if (canRequestAds) {
+      await MobileAds.instance.initialize();
+      ConsentService.adsReady.value = true;
+    }
   } catch (e) {
     debugPrint('AdMob başlatma uyarısı: $e');
   }
@@ -162,19 +168,14 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
               child: AnimatedSlide(
-                offset: active
-                    ? Offset.zero
-                    : Offset(direction * -0.025, 0),
+                offset: active ? Offset.zero : Offset(direction * -0.025, 0),
                 duration: const Duration(milliseconds: 260),
                 curve: Curves.easeOutCubic,
                 child: AnimatedScale(
                   scale: active ? 1.0 : 0.985,
                   duration: const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
-                  child: TickerMode(
-                    enabled: active,
-                    child: _screens[i],
-                  ),
+                  child: TickerMode(enabled: active, child: _screens[i]),
                 ),
               ),
             ),
@@ -197,8 +198,9 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
         systemNavigationBarColor: s.surfaceContainerLow,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: isWide
           ? Scaffold(
@@ -212,7 +214,10 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
                         decoration: BoxDecoration(
                           color: s.surfaceContainerLow.withValues(alpha: 0.88),
                           border: Border(
-                            right: BorderSide(color: s.outlineVariant, width: 1),
+                            right: BorderSide(
+                              color: s.outlineVariant,
+                              width: 1,
+                            ),
                           ),
                         ),
                         child: NavigationRail(

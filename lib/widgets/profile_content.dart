@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_links.dart';
 import '../l10n/app_localizations.dart';
+import '../services/consent_service.dart';
 import '../theme/app_theme.dart';
 import 'notification_settings_card.dart';
 import 'premium_motion.dart';
@@ -81,57 +82,61 @@ class ProfileContent extends StatelessWidget {
                 ],
               ),
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.choiceGradient('A'),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Icon(archetypeIcon, color: Colors.white, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.characterSection,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: s.onSurfaceVariant,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.choiceGradient('A'),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(
+                          archetypeIcon,
+                          color: Colors.white,
+                          size: 22,
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.characterSection,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: s.onSurfaceVariant,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 30,
+                      height: 1.1,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.8,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    height: 1.1,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.8,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: s.onSurfaceVariant,
-                    fontSize: 14.5,
-                    height: 1.38,
+                  const SizedBox(height: 8),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: s.onSurfaceVariant,
+                      fontSize: 14.5,
+                      height: 1.38,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ),
           const SizedBox(height: 14),
           StaggeredEntrance(
@@ -252,7 +257,10 @@ class ProfileContent extends StatelessWidget {
                           ButtonSegment(
                             value: ThemeMode.light,
                             label: Text(l10n.themeLight),
-                            icon: const Icon(Icons.light_mode_rounded, size: 17),
+                            icon: const Icon(
+                              Icons.light_mode_rounded,
+                              size: 17,
+                            ),
                           ),
                           ButtonSegment(
                             value: ThemeMode.dark,
@@ -358,7 +366,10 @@ class ProfileContent extends StatelessWidget {
                   if (accountEmail != null) ...[
                     Text(
                       l10n.accountLinkedAs(accountEmail!),
-                      style: TextStyle(color: s.onSurface, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: s.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
@@ -413,6 +424,23 @@ class ProfileContent extends StatelessWidget {
                   icon: Icons.info_outline_rounded,
                   label: l10n.deleteAccountInfo,
                   url: AppLinks.deleteAccount,
+                ),
+                ValueListenableBuilder<bool>(
+                  valueListenable: ConsentService.privacyOptionsRequired,
+                  builder: (context, required, _) => required
+                      ? ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            Icons.ads_click_rounded,
+                            color: s.onSurfaceVariant,
+                          ),
+                          title: Text(
+                            l10n.adPrivacyOptions,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          onTap: ConsentService.showPrivacyOptions,
+                        )
+                      : const SizedBox.shrink(),
                 ),
                 if (onReset != null)
                   ListTile(
@@ -568,8 +596,9 @@ class _TraitBar extends StatelessWidget {
                   fontWeight: (!neutral && !toRight)
                       ? FontWeight.w800
                       : FontWeight.w600,
-                  color:
-                      (!neutral && !toRight) ? s.onSurface : s.onSurfaceVariant,
+                  color: (!neutral && !toRight)
+                      ? s.onSurface
+                      : s.onSurfaceVariant,
                 ),
               ),
             ),
@@ -594,10 +623,12 @@ class _TraitBar extends StatelessWidget {
                 textAlign: TextAlign.end,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight:
-                      (!neutral && toRight) ? FontWeight.w800 : FontWeight.w600,
-                  color:
-                      (!neutral && toRight) ? s.onSurface : s.onSurfaceVariant,
+                  fontWeight: (!neutral && toRight)
+                      ? FontWeight.w800
+                      : FontWeight.w600,
+                  color: (!neutral && toRight)
+                      ? s.onSurface
+                      : s.onSurfaceVariant,
                 ),
               ),
             ),
@@ -659,10 +690,7 @@ class _TraitBar extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: s.surface,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: indicatorColor,
-                              width: 4,
-                            ),
+                            border: Border.all(color: indicatorColor, width: 4),
                           ),
                         ),
                       ),

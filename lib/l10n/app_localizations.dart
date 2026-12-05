@@ -89,8 +89,9 @@ class AppLocalizations {
   String get vsBadge => 'VS';
 
   // Today / Dilemma
-  String get preparingDilemma =>
-      isTr ? 'Bugünün ikilemi hazırlanıyor...' : 'Preparing today\'s dilemma...';
+  String get preparingDilemma => isTr
+      ? 'Bugünün ikilemi hazırlanıyor...'
+      : 'Preparing today\'s dilemma...';
   String get selectedBadge => isTr ? 'SEÇİLDİ' : 'SELECTED';
   String get yourChoiceBadge => isTr ? 'SENİN SEÇİMİN' : 'YOUR CHOICE';
   String get yourChoiceShort => isTr ? 'SEÇİMİN' : 'MINE';
@@ -99,8 +100,7 @@ class AppLocalizations {
   String yourSide(String choice) =>
       isTr ? 'Tarafın: $choice' : 'Your pick: $choice';
   String get lockDecision => isTr ? 'Kararımı kilitle' : 'Lock my decision';
-  String get shareStoryTooltip =>
-      isTr ? 'Hikayede paylaş' : 'Share as story';
+  String get shareStoryTooltip => isTr ? 'Hikayede paylaş' : 'Share as story';
   String get shareStoryText => isTr
       ? 'Günün ikileminde ben seçimimi yaptım. Sen hangi taraftasın?'
       : 'I made my choice in today\'s dilemma. Which side are you on?';
@@ -133,15 +133,13 @@ class AppLocalizations {
   // Yesterday Settlement Dialog
   String get yesterdaySettledTitle =>
       isTr ? 'Dünün sonucu kesinleşti' : 'Yesterday\'s result is in';
-  String earnedScorePoints(num score) =>
-      isTr ? '+$score puan' : '+$score pts';
+  String earnedScorePoints(num score) => isTr ? '+$score puan' : '+$score pts';
   String predictionDeltaBody(num delta) => isTr
       ? 'Tahminin kitleden %$delta saptı.'
       : 'Your prediction was $delta% off from the crowd.';
 
   // Vote Service Errors
-  String get errNotSignedIn =>
-      isTr ? 'Oturum açık değil.' : 'Not signed in.';
+  String get errNotSignedIn => isTr ? 'Oturum açık değil.' : 'Not signed in.';
   String get errAlreadyVoted =>
       isTr ? 'Bugün zaten oy kullandın.' : 'You already voted today.';
 
@@ -160,9 +158,8 @@ class AppLocalizations {
   String get createAction => isTr ? 'Kur' : 'Create';
   String get joinAction => isTr ? 'Katıl' : 'Join';
   String get leaveLobbyTooltip => isTr ? 'Lobiden ayrıl' : 'Leave lobby';
-  String get leaveLobbyTitle => isTr
-      ? 'Lobiden ayrılmak istiyor musun?'
-      : 'Leave this lobby?';
+  String get leaveLobbyTitle =>
+      isTr ? 'Lobiden ayrılmak istiyor musun?' : 'Leave this lobby?';
   String get leaveLobbyMessage => isTr
       ? 'İstersen aynı kodla tekrar katılabilirsin.'
       : 'You can rejoin anytime using the same code.';
@@ -172,9 +169,8 @@ class AppLocalizations {
   String get lobbyCodeFieldLabel => isTr ? 'Lobi kodu' : 'Lobby code';
   String get lobbyCodeError =>
       isTr ? '6 haneli kodu gir' : 'Enter the 6-character code';
-  String get displayNameLabel => isTr
-      ? 'Arkadaşların seni nasıl görsün?'
-      : 'How should friends see you?';
+  String get displayNameLabel =>
+      isTr ? 'Arkadaşların seni nasıl görsün?' : 'How should friends see you?';
   String get displayNameError => isTr ? 'Bir isim yaz' : 'Enter your name';
   String get lobbyCodeCardLabel => isTr ? 'LOBİ KODU' : 'LOBBY CODE';
   String get copyCodeTooltip => isTr ? 'Kodu kopyala' : 'Copy code';
@@ -190,11 +186,9 @@ class AppLocalizations {
       isTr ? '$voted / $total oy verdi' : '$voted / $total voted';
   String memberPickedSide(String choice) =>
       isTr ? '$choice tarafını seçti' : 'Picked side $choice';
-  String get memberNotVoted =>
-      isTr ? 'Henüz oy vermedi' : 'Hasn\'t voted yet';
+  String get memberNotVoted => isTr ? 'Henüz oy vermedi' : 'Hasn\'t voted yet';
   String get nudgeAction => isTr ? 'Dürt' : 'Nudge';
-  String nudgedSnack(String name) =>
-      isTr ? '$name dürtüldü' : 'Nudged $name';
+  String nudgedSnack(String name) => isTr ? '$name dürtüldü' : 'Nudged $name';
   String get unnamedMember => isTr ? 'İsimsiz' : 'Anonymous';
   String get noInternetTitle =>
       isTr ? 'İnternet bağlantısı yok' : 'No internet connection';
@@ -205,8 +199,7 @@ class AppLocalizations {
   String get lobbyOfflineMessage => isTr
       ? 'Lobi için internet bağlantısı gerekiyor. Birazdan tekrar dene.'
       : 'An internet connection is required for lobbies. Please try again.';
-  String get lobbyNotFoundTitle =>
-      isTr ? 'Lobi bulunamadı' : 'Lobby not found';
+  String get lobbyNotFoundTitle => isTr ? 'Lobi bulunamadı' : 'Lobby not found';
   String get lobbyNotFoundMessage => isTr
       ? 'Bu kodla aktif bir lobi yok. Ayrılıp yeniden katılmayı dene.'
       : 'No active lobby with this code. Leave and try joining again.';
@@ -232,16 +225,14 @@ class AppLocalizations {
   String get archiveErrorMessage => isTr
       ? 'İnternetini kontrol edip tekrar dene.'
       : 'Check your connection and try again.';
-  String decisionsCount(int total) => isTr
-      ? '$total karar'
-      : (total == 1 ? '1 decision' : '$total decisions');
+  String decisionsCount(int total) =>
+      isTr ? '$total karar' : (total == 1 ? '1 decision' : '$total decisions');
   String get pendingLabel => isTr ? 'Bekliyor' : 'Pending';
 
   // Profile
   String get profileTitle => isTr ? 'Profil' : 'Profile';
   String get characterSection => isTr ? 'KARAKTERİN' : 'YOUR PERSONA';
-  String get traitAxesSection =>
-      isTr ? 'KARAKTER EKSENLERİ' : 'TRAIT AXES';
+  String get traitAxesSection => isTr ? 'KARAKTER EKSENLERİ' : 'TRAIT AXES';
   String get appearanceSection => isTr ? 'GÖRÜNÜM' : 'APPEARANCE';
   String get languageSection => isTr ? 'DİL' : 'LANGUAGE';
   String get themeSystem => isTr ? 'Sistem' : 'System';
@@ -278,16 +269,15 @@ class AppLocalizations {
   String get linkFailed => isTr
       ? 'Google ile bağlanılamadı. Daha sonra tekrar dene.'
       : 'Could not sign in with Google. Please try again later.';
-  String get switchAccountTitle =>
-      isTr ? 'Bu Google hesabının ilerlemesi var' : 'This Google account has progress';
+  String get switchAccountTitle => isTr
+      ? 'Bu Google hesabının ilerlemesi var'
+      : 'This Google account has progress';
   String get switchAccountMessage => isTr
       ? 'Bu Google hesabı daha önce kullanılmış. Ona geçersen şu anki anonim ilerlemen bırakılır ve Google hesabındaki seri ile puanın yüklenir.'
       : 'This Google account was used before. If you switch to it, your current anonymous progress is left behind and the streak and score on the Google account are loaded.';
-  String get switchAccountConfirm =>
-      isTr ? 'Hesaba geç' : 'Switch account';
+  String get switchAccountConfirm => isTr ? 'Hesaba geç' : 'Switch account';
   String get signedOutDone => isTr ? 'Çıkış yapıldı.' : 'Signed out.';
-  String get privacySection =>
-      isTr ? 'GİZLİLİK VE VERİLER' : 'PRIVACY & DATA';
+  String get privacySection => isTr ? 'GİZLİLİK VE VERİLER' : 'PRIVACY & DATA';
   String get privacyPolicy => isTr ? 'Gizlilik Politikası' : 'Privacy Policy';
   String get deleteAccountInfo =>
       isTr ? 'Hesap silme hakkında' : 'About account deletion';
@@ -298,17 +288,15 @@ class AppLocalizations {
   String get resetDataMessage => isTr
       ? 'Oy geçmişin, serin, puanın, karakter verilerin ve lobi üyeliklerin kalıcı olarak silinir; anonim hesabın kapatılır. Bu işlem geri alınamaz.'
       : 'Your vote history, streak, score, persona data and lobby memberships will be permanently deleted and your anonymous account closed. This cannot be undone.';
-  String get resetDataConfirm =>
-      isTr ? 'Evet, sil' : 'Yes, delete';
+  String get resetDataConfirm => isTr ? 'Evet, sil' : 'Yes, delete';
   String get resetDataDone => isTr
       ? 'Hesabın ve verilerin silindi.'
       : 'Your account and data have been deleted.';
   String get resetDataFailed => isTr
       ? 'Silme işlemi tamamlanamadı. İnternetini kontrol edip tekrar dene.'
       : 'Could not complete deletion. Check your connection and try again.';
-  String get linkOpenFailed => isTr
-      ? 'Bağlantı açılamadı.'
-      : 'Could not open the link.';
+  String get linkOpenFailed =>
+      isTr ? 'Bağlantı açılamadı.' : 'Could not open the link.';
 
   // Archetypes
   String archetypeTitle(double pragmatism, double risk, double individualism) {
@@ -350,8 +338,7 @@ class AppLocalizations {
   }
 
   // Rewarded Streak Recovery
-  String get streakLostTitle =>
-      isTr ? 'Serin bozuldu!' : 'Streak broken!';
+  String get streakLostTitle => isTr ? 'Serin bozuldu!' : 'Streak broken!';
   String streakLostBody(int lostStreak) => isTr
       ? '$lostStreak günlük serin sona erdi. Kısa bir video izleyerek serini kaldığı yerden devam ettirebilirsin.'
       : 'Your $lostStreak-day streak ended. Watch a short video to restore it right where you left off.';
@@ -361,6 +348,9 @@ class AppLocalizations {
   String streakRecoveredSnack(int streak) => isTr
       ? 'Harika! $streak günlük serin başarıyla kurtarıldı!'
       : 'Awesome! Your $streak-day streak has been restored!';
+
+  String get adPrivacyOptions =>
+      isTr ? 'Reklam gizlilik seçenekleri' : 'Ad privacy options';
 
   // Local Notifications
   String get notifDailyTitle =>
@@ -392,21 +382,22 @@ class AppLocalizations {
       ? 'Birkaç oy daha verince kişilik grupların burada görünür.'
       : 'Vote a few more times and your personality groups show up here.';
   String segmentLabel(String key) => switch (key) {
-        'ideal' => isTr ? 'İdealistler' : 'Idealists',
-        'prag' => isTr ? 'Pragmatikler' : 'Pragmatists',
-        'cautious' => isTr ? 'Garanticiler' : 'Cautious',
-        'risk' => isTr ? 'Risk alanlar' : 'Risk-takers',
-        'comm' => isTr ? 'Topluluk insanları' : 'Team players',
-        _ => isTr ? 'Bireyciler' : 'Individualists',
-      };
-  String insightPickedA(int pct) =>
-      isTr ? '%$pct A dedi' : '$pct% picked A';
+    'ideal' => isTr ? 'İdealistler' : 'Idealists',
+    'prag' => isTr ? 'Pragmatikler' : 'Pragmatists',
+    'cautious' => isTr ? 'Garanticiler' : 'Cautious',
+    'risk' => isTr ? 'Risk alanlar' : 'Risk-takers',
+    'comm' => isTr ? 'Topluluk insanları' : 'Team players',
+    _ => isTr ? 'Bireyciler' : 'Individualists',
+  };
+  String insightPickedA(int pct) => isTr ? '%$pct A dedi' : '$pct% picked A';
 
   // ---- Daha fazla oyna ----
   String get playMoreTitle =>
       isTr ? 'Daha fazla ikilem oyna' : 'Play more dilemmas';
   String playMoreSubtitle(int left) => isTr
-      ? (left > 0 ? 'Bugün $left ücretsiz soru kaldı' : 'Reklamla yeni sorular aç')
+      ? (left > 0
+            ? 'Bugün $left ücretsiz soru kaldı'
+            : 'Reklamla yeni sorular aç')
       : (left > 0 ? '$left free left today' : 'Watch an ad to unlock more');
   String get extraScreenTitle => isTr ? 'Ek ikilemler' : 'More dilemmas';
   String extraLeftToday(int left) =>
@@ -434,8 +425,9 @@ class AppLocalizations {
   String extraCrowd(int pctA, int total) => isTr
       ? '$total kişiden %$pctA A dedi'
       : '$pctA% of $total people picked A';
-  String get extraFirstVoter =>
-      isTr ? 'Bu soruda ilk oy sensin!' : 'You\'re the first to vote on this one!';
+  String get extraFirstVoter => isTr
+      ? 'Bu soruda ilk oy sensin!'
+      : 'You\'re the first to vote on this one!';
 
   // ---- Lobi skor tablosu ----
   String get leaderboardTitle =>
@@ -444,37 +436,34 @@ class AppLocalizations {
   String get leaderboardEmpty => isTr
       ? 'Puanlar her gece kesinleşince burada görünür.'
       : 'Points show up here after each nightly settlement.';
-  String leaderboardTotal(int pts) =>
-      isTr ? 'Toplam $pts' : 'Total $pts';
+  String leaderboardTotal(int pts) => isTr ? 'Toplam $pts' : 'Total $pts';
 
   // ---- Rozetler ----
   String get badgesTitle => isTr ? 'ROZETLER' : 'BADGES';
   String badgesEarned(int n, int total) =>
       isTr ? '$n / $total kazanıldı' : '$n / $total earned';
   String badgeName(String id) => switch (id) {
-        'firstVote' => isTr ? 'İlk Oy' : 'First Vote',
-        'streak3' => isTr ? '3 Günlük Seri' : '3-Day Streak',
-        'streak7' => isTr ? 'Haftalık Seri' : 'Week Streak',
-        'streak30' => isTr ? 'Aylık Seri' : 'Month Streak',
-        'bullseye' => isTr ? 'Tam İsabet' : 'Bullseye',
-        'sharpshooter' => isTr ? 'Keskin Nişancı' : 'Sharpshooter',
-        'maverick' => isTr ? 'Aykırı' : 'Maverick',
-        _ => isTr ? '500 Puan' : '500 Points',
-      };
+    'firstVote' => isTr ? 'İlk Oy' : 'First Vote',
+    'streak3' => isTr ? '3 Günlük Seri' : '3-Day Streak',
+    'streak7' => isTr ? 'Haftalık Seri' : 'Week Streak',
+    'streak30' => isTr ? 'Aylık Seri' : 'Month Streak',
+    'bullseye' => isTr ? 'Tam İsabet' : 'Bullseye',
+    'sharpshooter' => isTr ? 'Keskin Nişancı' : 'Sharpshooter',
+    'maverick' => isTr ? 'Aykırı' : 'Maverick',
+    _ => isTr ? '500 Puan' : '500 Points',
+  };
   String badgeHint(String id) => switch (id) {
-        'firstVote' => isTr ? 'İlk ikilemine oy ver' : 'Vote on your first dilemma',
-        'streak3' => isTr ? '3 gün üst üste oyna' : 'Play 3 days in a row',
-        'streak7' => isTr ? '7 gün üst üste oyna' : 'Play 7 days in a row',
-        'streak30' => isTr ? '30 gün üst üste oyna' : 'Play 30 days in a row',
-        'bullseye' =>
-          isTr ? 'Kitleyi %3 içinde tahmin et' : 'Guess the crowd within 3%',
-        'sharpshooter' =>
-          isTr ? '5 kez tam isabet yap' : 'Land 5 bullseyes',
-        'maverick' => isTr
-            ? 'Azınlık tarafını 5 kez seç'
-            : 'Pick the minority side 5 times',
-        _ => isTr ? 'Toplam 500 puana ulaş' : 'Reach 500 total points',
-      };
+    'firstVote' => isTr ? 'İlk ikilemine oy ver' : 'Vote on your first dilemma',
+    'streak3' => isTr ? '3 gün üst üste oyna' : 'Play 3 days in a row',
+    'streak7' => isTr ? '7 gün üst üste oyna' : 'Play 7 days in a row',
+    'streak30' => isTr ? '30 gün üst üste oyna' : 'Play 30 days in a row',
+    'bullseye' =>
+      isTr ? 'Kitleyi %3 içinde tahmin et' : 'Guess the crowd within 3%',
+    'sharpshooter' => isTr ? '5 kez tam isabet yap' : 'Land 5 bullseyes',
+    'maverick' =>
+      isTr ? 'Azınlık tarafını 5 kez seç' : 'Pick the minority side 5 times',
+    _ => isTr ? 'Toplam 500 puana ulaş' : 'Reach 500 total points',
+  };
 
   // ---- Haftalık özet ----
   String get recapTitle => isTr ? 'SON 7 GÜNÜN' : 'YOUR LAST 7 DAYS';
