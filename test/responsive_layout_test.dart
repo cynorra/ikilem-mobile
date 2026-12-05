@@ -114,6 +114,33 @@ void main() {
           _noException(t);
         });
 
+        testWidgets('Today üst satır: seri/paylaş sağa yaslı $tag', (t) async {
+          await _pump(t, e.value, scale, lang, () {
+            return TodayView(
+              dayLabel: 'Dec 5, Saturday',
+              streak: 12,
+              title: 'Soru',
+              optionA: 'A seçeneği',
+              optionB: 'B seçeneği',
+              hasVoted: true,
+              userChoice: 'A',
+              showPrediction: false,
+              predictedValue: 50,
+              onSelect: (_) {},
+              onPredict: (_) {},
+              onSubmit: () {},
+              onShare: () {},
+              result: const SizedBox(),
+            );
+          });
+          final w = e.value.width;
+          final contentW = w < 760 ? w : 760.0;
+          final expectedRight = (w - contentW) / 2 + contentW - 20;
+          final shareRight = t.getTopRight(find.byIcon(Icons.ios_share_rounded)).dx;
+          expect(shareRight, greaterThan(expectedRight - 24),
+              reason: 'paylaş düğmesi sağ kenara yaslı olmalı');
+        });
+
         testWidgets('Kırılım kartı $tag', (t) async {
           await _pump(t, e.value, scale, lang, () {
             return const SingleChildScrollView(

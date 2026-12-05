@@ -148,56 +148,66 @@ class TodayView extends StatelessWidget {
                           // Üst satır: tarih rozeti, seri rozeti, paylaş
                           Row(
                             children: [
-                              Flexible(
-                                child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: s.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: s.outlineVariant),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 7,
-                                      height: 7,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.a,
-                                        shape: BoxShape.circle,
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: s.surfaceContainerLow,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: s.outlineVariant,
                                       ),
                                     ),
-                                    const SizedBox(width: 7),
-                                    Flexible(
-                                      child: Text(
-                                        dayLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: s.onSurfaceVariant,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: const BoxDecoration(
+                                            color: AppColors.a,
+                                            shape: BoxShape.circle,
+                                          ),
                                         ),
-                                      ),
+                                        const SizedBox(width: 7),
+                                        Flexible(
+                                          child: Text(
+                                            dayLabel,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: s.onSurfaceVariant,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              ),
                               ),
                               const SizedBox(width: 8),
-                              const Spacer(),
                               if (streak > 0)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 11, vertical: 6),
+                                    horizontal: 11,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color:
-                                        AppColors.gold.withValues(alpha: 0.16),
+                                    color: AppColors.gold.withValues(
+                                      alpha: 0.16,
+                                    ),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
-                                      color:
-                                          AppColors.gold.withValues(alpha: 0.3),
+                                      color: AppColors.gold.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
                                   child: Row(
@@ -253,18 +263,19 @@ class TodayView extends StatelessWidget {
                               switchOutCurve: Curves.easeInCubic,
                               transitionBuilder: (child, anim) =>
                                   FadeTransition(
-                                opacity: anim,
-                                child: ScaleTransition(
-                                  scale: Tween<double>(begin: 0.96, end: 1.0)
-                                      .animate(anim),
-                                  child: child,
-                                ),
-                              ),
+                                    opacity: anim,
+                                    child: ScaleTransition(
+                                      scale: Tween<double>(
+                                        begin: 0.96,
+                                        end: 1.0,
+                                      ).animate(anim),
+                                      child: child,
+                                    ),
+                                  ),
                               child: hasVoted
                                   ? KeyedSubtree(
                                       key: const ValueKey('result'),
-                                      child:
-                                          result ?? const SizedBox.shrink(),
+                                      child: result ?? const SizedBox.shrink(),
                                     )
                                   : KeyedSubtree(
                                       key: const ValueKey('vote'),
@@ -286,7 +297,9 @@ class TodayView extends StatelessWidget {
                                                   Column(
                                                     children: [
                                                       Expanded(child: cardA),
-                                                      const SizedBox(height: 12),
+                                                      const SizedBox(
+                                                        height: 12,
+                                                      ),
                                                       Expanded(child: cardB),
                                                     ],
                                                   ),
@@ -296,13 +309,15 @@ class TodayView extends StatelessWidget {
                                           ),
                                           AnimatedSize(
                                             duration: const Duration(
-                                                milliseconds: 280),
+                                              milliseconds: 280,
+                                            ),
                                             curve: Curves.easeOutCubic,
                                             child: showPrediction
                                                 ? Padding(
                                                     padding:
                                                         const EdgeInsets.only(
-                                                            top: 12),
+                                                          top: 12,
+                                                        ),
                                                     child: PredictionPanel(
                                                       value: predictedValue,
                                                       selectedChoice:
@@ -341,8 +356,11 @@ class TodayView extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.schedule_rounded,
-                                  size: 14, color: s.onSurfaceVariant),
+                              Icon(
+                                Icons.schedule_rounded,
+                                size: 14,
+                                color: s.onSurfaceVariant,
+                              ),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
