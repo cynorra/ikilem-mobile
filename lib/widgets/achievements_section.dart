@@ -81,17 +81,17 @@ class AchievementsSection extends StatelessWidget {
 }
 
 BoxDecoration _cardDecoration(ColorScheme s) => BoxDecoration(
-      color: s.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: s.outlineVariant),
-    );
+  color: s.surfaceContainerLow,
+  borderRadius: BorderRadius.circular(24),
+  border: Border.all(color: s.outlineVariant),
+);
 
 TextStyle _sectionStyle(ColorScheme s) => TextStyle(
-      color: s.onSurfaceVariant,
-      fontSize: 11.5,
-      fontWeight: FontWeight.w800,
-      letterSpacing: 1.4,
-    );
+  color: s.onSurfaceVariant,
+  fontSize: 11.5,
+  fontWeight: FontWeight.w800,
+  letterSpacing: 1.4,
+);
 
 class _RecapCard extends StatefulWidget {
   const _RecapCard();
@@ -113,10 +113,9 @@ class _RecapCardState extends State<_RecapCard> {
         .orderBy(FieldPath.documentId, descending: true)
         .limit(8)
         .get();
-    return WeekRecap.compute(
-      [for (final d in snap.docs) (d.id, d.data())],
-      ServerTimeUtil.getTodayDateString(),
-    );
+    return WeekRecap.compute([
+      for (final d in snap.docs) (d.id, d.data()),
+    ], ServerTimeUtil.getTodayDateString());
   }
 
   @override
@@ -168,9 +167,7 @@ class _RecapCardState extends State<_RecapCard> {
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
                     onPressed: () => SharePlus.instance.share(
-                      ShareParams(
-                        text: l10n.recapShareText(r.votes, r.points),
-                      ),
+                      ShareParams(text: l10n.recapShareText(r.votes, r.points)),
                     ),
                     icon: const Icon(Icons.ios_share_rounded, size: 18),
                     label: Text(l10n.recapShare),
@@ -212,15 +209,15 @@ class _Tile extends StatelessWidget {
 }
 
 IconData _badgeIcon(BadgeId id) => switch (id) {
-      BadgeId.firstVote => Icons.how_to_vote_rounded,
-      BadgeId.streak3 => Icons.local_fire_department_rounded,
-      BadgeId.streak7 => Icons.whatshot_rounded,
-      BadgeId.streak30 => Icons.workspace_premium_rounded,
-      BadgeId.bullseye => Icons.gps_fixed_rounded,
-      BadgeId.sharpshooter => Icons.track_changes_rounded,
-      BadgeId.maverick => Icons.explore_rounded,
-      BadgeId.points500 => Icons.bolt_rounded,
-    };
+  BadgeId.firstVote => Icons.how_to_vote_rounded,
+  BadgeId.streak3 => Icons.local_fire_department_rounded,
+  BadgeId.streak7 => Icons.whatshot_rounded,
+  BadgeId.streak30 => Icons.workspace_premium_rounded,
+  BadgeId.bullseye => Icons.gps_fixed_rounded,
+  BadgeId.sharpshooter => Icons.track_changes_rounded,
+  BadgeId.maverick => Icons.explore_rounded,
+  BadgeId.points500 => Icons.bolt_rounded,
+};
 
 class _BadgesCard extends StatelessWidget {
   final BadgeStats stats;
@@ -240,22 +237,32 @@ class _BadgesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // spaceBetween: sığınca sayaç sağa yaslanır; sığmazsa ikisi de küçülür.
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
                 child: Text(
                   l10n.badgesTitle,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _sectionStyle(s),
                 ),
               ),
-              const Spacer(),
-              Text(
-                l10n.badgesEarned(earned, list.length),
-                style: TextStyle(
-                  color: s.onSurfaceVariant,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    l10n.badgesEarned(earned, list.length),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      color: s.onSurfaceVariant,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -301,9 +308,7 @@ class _BadgesCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
-                                  color: b.earned
-                                      ? null
-                                      : s.onSurfaceVariant,
+                                  color: b.earned ? null : s.onSurfaceVariant,
                                 ),
                               ),
                               Text(

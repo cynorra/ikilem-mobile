@@ -220,6 +220,21 @@ void main() {
             );
           });
           _noException(t);
+          // "x / 8 kazanıldı" metni, kendi kartının sağ kenarına yaslı olmalı.
+          final earned = find.textContaining('/ 8');
+          await t.scrollUntilVisible(
+            earned,
+            300,
+            scrollable: find.byType(Scrollable).first,
+          );
+          final title = find.text(lang == 'tr' ? 'ROZETLER' : 'BADGES');
+          final card = find
+              .ancestor(of: title, matching: find.byType(Container))
+              .first;
+          final cardRight = t.getTopRight(card).dx;
+          final earnedRight = t.getTopRight(earned).dx;
+          expect(earnedRight, greaterThan(cardRight - 18 - 12),
+              reason: 'rozet sayacı kartın sağına yaslı olmalı');
         });
       }
     }
