@@ -260,8 +260,8 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
         );
     }
 
+    // Ayrı bir rota olduğu için kabuğun arka planı yok: tema yüzeyini kullan.
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(l10n.extraScreenTitle)),
       body: ResponsiveContainer(maxWidth: 760, child: body),
     );

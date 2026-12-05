@@ -76,34 +76,50 @@ class LocalNotificationService {
     );
 
     // 2. Gece Kapanış / Streak Hatırlatıcısı (22:30)
-    await _notificationsPlugin.zonedSchedule(
-      id: 1,
-      title: l10n.notifStreakTitle,
-      body: l10n.notifStreakBody,
-      scheduledDate: _nextInstanceOfTime(22, 30, skipToday: votedToday),
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          'streak_reminder_channel',
-          l10n.notifStreakChannelName,
-          channelDescription: l10n.notifStreakChannelDesc,
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
+    // Eklenti, tekrarlayan (matchDateTimeComponents) alarmlarda tarihi yok sayıp
+    // saatin bir sonraki gelişine kurar; "bugünü atla" bu yüzden çalışmaz.
+    // Bu yüzden önümüzdeki günler için ayrı tek seferlik alarmlar kurulur ve
+    // uygulama her açıldığında / oy verildiğinde yenilenir.
+    await _notificationsPlugin.cancel(id: 1); // eski tekrarlayan alarm
+    final location = tz.getLocation('Europe/Istanbul');
+    final now = tz.TZDateTime.now(location);
+    for (var i = 0; i < _streakHorizonDays; i++) {
+      final day = now.add(Duration(days: i));
+      final at = tz.TZDateTime(location, day.year, day.month, day.day, 22, 30);
+      final skip = at.isBefore(now) || (i == 0 && votedToday);
+      if (skip) {
+        await _notificationsPlugin.cancel(id: _streakBaseId + i);
+        continue;
+      }
+      await _notificationsPlugin.zonedSchedule(
+        id: _streakBaseId + i,
+        title: l10n.notifStreakTitle,
+        body: l10n.notifStreakBody,
+        scheduledDate: at,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'streak_reminder_channel',
+            l10n.notifStreakChannelName,
+            channelDescription: l10n.notifStreakChannelDesc,
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
         ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
   }
 
-  static tz.TZDateTime _nextInstanceOfTime(int hour, int minute,
-      {bool skipToday = false}) {
+  static const _streakBaseId = 100;
+  static const _streakHorizonDays = 14;
+
+  static tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
     final tz.Location location = tz.getLocation('Europe/Istanbul');
     final tz.TZDateTime now = tz.TZDateTime.now(location);
     tz.TZDateTime scheduledDate =
         tz.TZDateTime(location, now.year, now.month, now.day, hour, minute);
 
-    if (skipToday || scheduledDate.isBefore(now)) {
-      // Bugün atlandı veya saat geçti: yarının aynı saatinden başla.
+    if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
     return scheduledDate;
