@@ -64,6 +64,7 @@ def patch(url, fields):
 
 
 ok = 0
+skipped = 0
 for doc_id, p in iter_questions():
     if doc_id <= EXISTING_UNTIL:
         url = (
@@ -97,6 +98,9 @@ for doc_id, p in iter_questions():
     r = patch(url, fields)
     if r == 200:
         ok += 1
+    elif isinstance(r, str) and (r.startswith("409") or "ALREADY_EXISTS" in r
+                                 or "FAILED_PRECONDITION" in r):
+        skipped += 1  # zaten var, ezilmedi
     else:
         print(doc_id, r)
-print(f"yazildi: {ok}")
+print(f"yazildi: {ok}, zaten vardi (atlandi): {skipped}")

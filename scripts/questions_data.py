@@ -390,6 +390,11 @@ Q = [
 ]
 
 
+from questions_more import Q_MORE  # noqa: E402
+
+Q = Q + Q_MORE  # 2027-01-24 sonrası ek sorular
+
+
 def iter_questions():
     """(doc_id, payload) çiftleri üretir. payload hem çok dilli hem eski alanları içerir."""
     for i, (tr_t, tr_a, tr_b, en_t, en_a, en_b, traits) in enumerate(Q):
