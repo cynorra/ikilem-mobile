@@ -123,6 +123,30 @@ void main() {
           _noException(t);
         });
 
+        testWidgets('Kırılım çubukları gerçekten çiziliyor $tag', (t) async {
+          await _pump(t, e.value, scale, lang, () {
+            return const SingleChildScrollView(
+              child: PersonaInsightView(seg: _seg),
+            );
+          });
+          final bars = t.widgetList<ClipRRect>(find.byType(ClipRRect));
+          expect(bars, isNotEmpty);
+          for (final el in find.byType(ClipRRect).evaluate()) {
+            final size = t.getSize(find.byWidget(el.widget));
+            expect(size.width, greaterThan(60), reason: 'çubuk genişliği çökmemeli');
+            expect(size.height, greaterThanOrEqualTo(5),
+                reason: 'çubuk yüksekliği çökmemeli (ColoredBox tuzağı)');
+            // Gerçekten boyanıyor mu: renkli kutular sıfır alanlı olmamalı.
+            for (final box in find
+                .descendant(
+                    of: find.byWidget(el.widget),
+                    matching: find.byType(Container))
+                .evaluate()) {
+              expect(t.getSize(find.byWidget(box.widget)).height, greaterThan(0));
+            }
+          }
+        });
+
         testWidgets('Lobi + skor tablosu $tag', (t) async {
           await _pump(t, e.value, scale, lang, () {
             return LobbyRoom(

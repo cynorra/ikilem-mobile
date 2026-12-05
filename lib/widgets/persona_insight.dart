@@ -155,16 +155,17 @@ class _SegRow extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: SizedBox(
+            width: double.infinity,
             height: 6,
             child: Row(
               children: [
                 Expanded(
                   flex: pctA.clamp(1, 99),
-                  child: const ColoredBox(color: AppColors.a),
+                  child: Container(color: AppColors.a),
                 ),
                 Expanded(
                   flex: (100 - pctA).clamp(1, 99),
-                  child: const ColoredBox(color: AppColors.b),
+                  child: Container(color: AppColors.b),
                 ),
               ],
             ),
