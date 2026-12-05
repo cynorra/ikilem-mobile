@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_localizations.dart';
+import '../utils/streak_util.dart';
+import '../utils/week_util.dart';
 import '../widgets/archive_list.dart';
 import '../widgets/lobby_widgets.dart';
 import '../widgets/premium_motion.dart';
@@ -77,6 +79,7 @@ class LobbyScreen extends StatelessWidget {
                     (data['members'] as Map<String, dynamic>?) ?? {};
 
                 final currentUid = FirebaseAuth.instance.currentUser?.uid;
+                final thisWeek = WeekUtil.weekId(todayDate);
                 final list = members.entries.map((entry) {
                   final m = entry.value as Map<String, dynamic>;
                   return LobbyMember(
@@ -85,6 +88,15 @@ class LobbyScreen extends StatelessWidget {
                     votedToday: m['last_vote_date'] == todayDate,
                     isAdmin: m['role'] == 'admin',
                     isMe: currentUid != null && entry.key == currentUid,
+                    weekScore: m['week_id'] == thisWeek
+                        ? (m['week_score'] as num?)?.toInt() ?? 0
+                        : 0,
+                    totalScore: (m['score'] as num?)?.toInt() ?? 0,
+                    streak: StreakUtil.effective(
+                      (m['streak'] as num?)?.toInt() ?? 0,
+                      m['last_vote_date'] as String?,
+                      todayDate,
+                    ),
                   );
                 }).toList();
 

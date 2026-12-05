@@ -30,6 +30,12 @@ class TodayView extends StatelessWidget {
   /// Oy sonrası alt kısım (reklam vb.).
   final Widget? footer;
 
+  /// Oy sonrası kişilik kırılımı kartı.
+  final Widget? insight;
+
+  /// Oy sonrası "daha fazla oyna" girişi.
+  final Widget? playMore;
+
   const TodayView({
     super.key,
     this.shareKey,
@@ -49,6 +55,8 @@ class TodayView extends StatelessWidget {
     this.onShare,
     this.result,
     this.footer,
+    this.insight,
+    this.playMore,
   });
 
   @override
@@ -312,23 +320,42 @@ class TodayView extends StatelessWidget {
                 ),
                 if (hasVoted) ...[
                   const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.schedule_rounded,
-                          size: 14, color: s.onSurfaceVariant),
-                      const SizedBox(width: 5),
-                      Text(
-                        l10n.scoreSettlesMidnight,
-                        style: TextStyle(
-                          color: s.onSurfaceVariant,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  // Alt alan küçük ekranlarda sonucu ezmesin diye sınırlı ve kaydırılabilir.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: outerConstraints.maxHeight * 0.46,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ?insight,
+                          if (insight != null) const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.schedule_rounded,
+                                  size: 14, color: s.onSurfaceVariant),
+                              const SizedBox(width: 5),
+                              Text(
+                                l10n.scoreSettlesMidnight,
+                                style: TextStyle(
+                                  color: s.onSurfaceVariant,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (playMore != null) ...[
+                            const SizedBox(height: 8),
+                            playMore!,
+                          ],
+                          ?footer,
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                  ?footer,
                 ],
               ],
             ),

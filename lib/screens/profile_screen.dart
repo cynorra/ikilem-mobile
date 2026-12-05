@@ -8,8 +8,10 @@ import '../services/account_deletion_service.dart';
 import '../services/account_link_service.dart';
 import '../services/performance_monitor.dart';
 import '../utils/app_session.dart';
+import '../utils/badge_util.dart';
 import '../utils/server_time_util.dart';
 import '../utils/streak_util.dart';
+import '../widgets/achievements_section.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/profile_content.dart';
 
@@ -174,6 +176,9 @@ class ProfileScreen extends StatelessWidget {
                   risk: (traits['risk'] as num?)?.toDouble() ?? 0,
                   individualism:
                       (traits['individualism'] as num?)?.toDouble() ?? 0,
+                  achievements: AchievementsSection(
+                    stats: BadgeStats.fromUser(userData),
+                  ),
                   onReset: () => _confirmAndResetData(context),
                   accountEmail:
                       AccountLinkService.isLinked ? AccountLinkService.email : null,

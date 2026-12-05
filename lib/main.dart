@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
 import 'screens/archive_screen.dart';
@@ -58,7 +59,12 @@ Future<void> _initBackgroundServices() async {
 
   try {
     await LocalNotificationService.initialize();
-    await LocalNotificationService.scheduleDailyNotifications();
+    final prefs = await SharedPreferences.getInstance();
+    final votedToday =
+        prefs.getString('voted_${ServerTimeUtil.getTodayDateString()}') != null;
+    await LocalNotificationService.scheduleDailyNotifications(
+      votedToday: votedToday,
+    );
   } catch (e) {
     debugPrint('Yerel bildirim başlatma uyarısı: $e');
   }

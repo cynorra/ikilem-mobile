@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -22,8 +23,37 @@ class LocalNotificationService {
     );
   }
 
-  /// Her gün sabit saatte tekrarlayan yerel bildirim kurar
-  static Future<void> scheduleDailyNotifications() async {
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _notificationsPlugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  /// Bildirimler açık mı (Android 13+ için çalışma zamanı izni dahil).
+  static Future<bool> areEnabled() async =>
+      (await _android?.areNotificationsEnabled()) ?? false;
+
+  /// Android 13+ bildirim iznini ister; verilmişse true döner.
+  static Future<bool> requestPermission() async =>
+      (await _android?.requestNotificationsPermission()) ?? false;
+
+  /// İzin sorusunu bir kez, ilk oydan sonra gösterir (kullanıcı değeri görmüşken).
+  static const _askedKey = 'notif_permission_asked';
+  static Future<bool> shouldAskPermission() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_askedKey) == true) return false;
+    return !(await areEnabled());
+  }
+
+  static Future<void> markAsked() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_askedKey, true);
+  }
+
+  /// Her gün sabit saatte tekrarlayan yerel bildirim kurar.
+  /// [votedToday] doğruysa 22:30 seri hatırlatıcısı yarına ertelenir; böylece
+  /// oyunu çoktan veren kullanıcıyı rahatsız etmez.
+  static Future<void> scheduleDailyNotifications({
+    bool votedToday = false,
+  }) async {
     final l10n = AppLocalizations.current();
 
     // 1. Öğle Bildirimi (12:00)
@@ -50,7 +80,7 @@ class LocalNotificationService {
       id: 1,
       title: l10n.notifStreakTitle,
       body: l10n.notifStreakBody,
-      scheduledDate: _nextInstanceOfTime(22, 30),
+      scheduledDate: _nextInstanceOfTime(22, 30, skipToday: votedToday),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'streak_reminder_channel',
@@ -65,13 +95,15 @@ class LocalNotificationService {
     );
   }
 
-  static tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
+  static tz.TZDateTime _nextInstanceOfTime(int hour, int minute,
+      {bool skipToday = false}) {
     final tz.Location location = tz.getLocation('Europe/Istanbul');
     final tz.TZDateTime now = tz.TZDateTime.now(location);
     tz.TZDateTime scheduledDate =
         tz.TZDateTime(location, now.year, now.month, now.day, hour, minute);
 
-    if (scheduledDate.isBefore(now)) {
+    if (skipToday || scheduledDate.isBefore(now)) {
+      // Bugün atlandı veya saat geçti: yarının aynı saatinden başla.
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
     return scheduledDate;

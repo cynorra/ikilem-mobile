@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import '../utils/streak_util.dart';
+import '../utils/trait_util.dart';
 import 'performance_monitor.dart';
 
 class VoteService {
@@ -16,6 +17,7 @@ class VoteService {
     required String todayDate, // '2026-12-03'
     required String choice, // 'A' veya 'B'
     required int predictedA,
+    Map<String, dynamic>? questionTraits,
   }) async {
     final l10n = AppLocalizations.current();
     final user = _auth.currentUser;
@@ -34,6 +36,10 @@ class VoteService {
       throw Exception(l10n.errAlreadyVoted);
     }
 
+    // Kullanıcı profili (seri + kişilik özellikleri) oydan önce okunur.
+    final userRef = _firestore.collection('users').doc(user.uid);
+    final userData = (await userRef.get()).data();
+
     // 2. RTDB üzerinde atomic artırma (Sayacı 1 artır)
     final dailyRef = _rtdb.child('daily_counts/$todayDate');
     final choiceKey = choice == 'A' ? 'count_a' : 'count_b';
@@ -43,6 +49,25 @@ class VoteService {
       'total': ServerValue.increment(1),
     });
 
+    // 2b. Kişilik segmenti sayaçları (en iyi çaba: başarısız olursa oy bozulmaz)
+    try {
+      final segs = TraitUtil.segments(
+        traits: (userData?['traits'] as Map?)?.cast<String, dynamic>(),
+        counts: (userData?['trait_n'] as Map?)?.cast<String, dynamic>(),
+      );
+      if (segs.isNotEmpty) {
+        await dailyRef.update({
+          for (final seg in segs) 'seg/$seg/$choiceKey': ServerValue.increment(1),
+        });
+      }
+    } catch (e, st) {
+      await PerformanceMonitor.recordNonFatal(
+        e,
+        st,
+        reason: 'Segment counters',
+      );
+    }
+
     // 3. Kullanıcının kendi tercihini Firestore'a kaydet (1 yazma maliyeti)
     await userVoteDoc.set({
       'choice': choice,
@@ -50,17 +75,27 @@ class VoteService {
       'created_at': FieldValue.serverTimestamp(),
     });
 
-    // 4. Kullanıcı profilindeki streak sayacını güncelle (1 yazma)
+    // 4. Profil: seri, en iyi seri, oy sayısı ve kişilik özellikleri (1 yazma)
     // Dün oy verdiyse seri artar; aradan gün geçtiyse 1'den başlar.
-    final userRef = _firestore.collection('users').doc(user.uid);
-    final userData = (await userRef.get()).data();
+    final newStreak = StreakUtil.nextStreak(
+      (userData?['streak'] as num?)?.toInt() ?? 0,
+      userData?['last_vote_date'] as String?,
+      todayDate,
+    );
+    final best = (userData?['best_streak'] as num?)?.toInt() ?? 0;
+    final traitUpdate = TraitUtil.update(
+      current: (userData?['traits'] as Map?)?.cast<String, dynamic>(),
+      counts: (userData?['trait_n'] as Map?)?.cast<String, dynamic>(),
+      question: questionTraits,
+      choice: choice,
+    );
     await userRef.set({
       'last_vote_date': todayDate,
-      'streak': StreakUtil.nextStreak(
-        (userData?['streak'] as num?)?.toInt() ?? 0,
-        userData?['last_vote_date'] as String?,
-        todayDate,
-      ),
+      'streak': newStreak,
+      'best_streak': newStreak > best ? newStreak : best,
+      'vote_count': FieldValue.increment(1),
+      'traits': traitUpdate.traits,
+      'trait_n': traitUpdate.counts,
     }, SetOptions(merge: true));
 
     // 5. Aktif bir lobideyse lobi üye kaydını anlık güncelle (best-effort)
@@ -82,6 +117,7 @@ class VoteService {
                 'name': existing['name'] ?? playerName,
                 'last_choice': choice,
                 'last_vote_date': todayDate,
+                'streak': newStreak,
               },
             });
           }

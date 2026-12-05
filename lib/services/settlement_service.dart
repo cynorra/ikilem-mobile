@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 
+import 'lobby_service.dart';
+import 'performance_monitor.dart';
+
 class SettlementService {
   final _firestore = FirebaseFirestore.instance;
   final _rtdb = FirebaseDatabase.instance.ref();
@@ -58,13 +61,35 @@ class SettlementService {
     });
 
     final userRef = _firestore.collection('users').doc(uid);
+    final priorTotal =
+        ((await userRef.get()).data()?['total_score'] as num?)?.toInt() ?? 0;
+
+    // Rozet sayaçları: tam isabet (sapma <= 3) ve azınlıkta kalan seçimler.
+    final choice = voteData['choice'] as String?;
+    final minority = (choice == 'A' && finalPercentA < 50) ||
+        (choice == 'B' && finalPercentA > 50);
     batch.set(
       userRef,
-      {'total_score': FieldValue.increment(earnedScore)},
+      {
+        'total_score': FieldValue.increment(earnedScore),
+        if (delta <= 3) 'bullseyes': FieldValue.increment(1),
+        if (minority) 'minority_picks': FieldValue.increment(1),
+      },
       SetOptions(merge: true),
     );
 
     await batch.commit();
+
+    // Lobi skor tablosunu güncelle (en iyi çaba)
+    try {
+      await LobbyService().syncScore(
+        totalScore: priorTotal + earnedScore,
+        earned: earnedScore,
+        voteDate: yesterdayDate,
+      );
+    } catch (e, st) {
+      await PerformanceMonitor.recordNonFatal(e, st, reason: 'Lobby score sync');
+    }
 
     return {
       'yesterday_date': yesterdayDate,

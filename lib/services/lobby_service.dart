@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/server_time_util.dart';
+import '../utils/week_util.dart';
 import 'analytics_service.dart';
 import 'performance_monitor.dart';
 
@@ -112,5 +113,40 @@ class LobbyService {
     }, SetOptions(merge: true));
     await AnalyticsService.logLobbyAction('left');
     PerformanceMonitor.breadcrumb('lobby_left:$code');
+  }
+
+  /// Puanlama sonrası lobi üye kaydına toplam ve haftalık puanı yazar.
+  /// Haftalık puan, oy tarihinin haftası değişince sıfırdan başlar.
+  Future<void> syncScore({
+    required int totalScore,
+    required int earned,
+    required String voteDate,
+  }) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final code = prefs.getString('lobby_code');
+    if (code == null || code.isEmpty) return;
+
+    final ref = _firestore.collection('lobbies').doc(code);
+    final snap = await ref.get();
+    final existing =
+        (snap.data()?['members'] as Map<String, dynamic>?)?[uid]
+            as Map<String, dynamic>?;
+    if (existing == null) return;
+
+    final week = WeekUtil.weekId(voteDate);
+    final sameWeek = existing['week_id'] == week;
+    final weekScore =
+        (sameWeek ? (existing['week_score'] as num?)?.toInt() ?? 0 : 0) +
+            earned;
+    await ref.update({
+      'members.$uid': {
+        ...existing,
+        'score': totalScore,
+        'week_id': week,
+        'week_score': weekScore,
+      },
+    });
   }
 }

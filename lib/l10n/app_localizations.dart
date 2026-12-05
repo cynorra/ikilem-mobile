@@ -381,6 +381,123 @@ class AppLocalizations {
       isTr ? 'Seri Hatırlatıcıları' : 'Streak Reminders';
   String get notifStreakChannelDesc =>
       isTr ? 'Gece kapanış uyarısı' : 'Evening closing reminder';
+
+  // ---- Oy sonrası "kim hangi tarafı seçti" kartı ----
+  String get insightTitle =>
+      isTr ? 'KİM HANGİ TARAFI SEÇTİ?' : 'WHO PICKED WHAT?';
+  String get insightCollecting => isTr
+      ? 'Kişilik grupları için yeterli oy toplanıyor…'
+      : 'Collecting enough votes for personality groups…';
+  String get insightNeedVotes => isTr
+      ? 'Birkaç oy daha verince kişilik grupların burada görünür.'
+      : 'Vote a few more times and your personality groups show up here.';
+  String segmentLabel(String key) => switch (key) {
+        'ideal' => isTr ? 'İdealistler' : 'Idealists',
+        'prag' => isTr ? 'Pragmatikler' : 'Pragmatists',
+        'cautious' => isTr ? 'Garanticiler' : 'Cautious',
+        'risk' => isTr ? 'Risk alanlar' : 'Risk-takers',
+        'comm' => isTr ? 'Topluluk insanları' : 'Team players',
+        _ => isTr ? 'Bireyciler' : 'Individualists',
+      };
+  String insightPickedA(int pct) =>
+      isTr ? '%$pct A dedi' : '$pct% picked A';
+
+  // ---- Daha fazla oyna ----
+  String get playMoreTitle =>
+      isTr ? 'Daha fazla ikilem oyna' : 'Play more dilemmas';
+  String playMoreSubtitle(int left) => isTr
+      ? (left > 0 ? 'Bugün $left ücretsiz soru kaldı' : 'Reklamla yeni sorular aç')
+      : (left > 0 ? '$left free left today' : 'Watch an ad to unlock more');
+  String get extraScreenTitle => isTr ? 'Ek ikilemler' : 'More dilemmas';
+  String extraLeftToday(int left) =>
+      isTr ? 'Bugün $left soru hakkın var' : '$left plays left today';
+  String get extraNoStreakNote => isTr
+      ? 'Ek sorular seri veya puanı etkilemez; kişilik profilini besler.'
+      : 'Extra dilemmas don\'t affect your streak or score, but they sharpen your persona.';
+  String get extraLimitTitle =>
+      isTr ? 'Bugünlük bu kadar' : 'That\'s it for today';
+  String get extraLimitBody => isTr
+      ? 'Yarın yeni ek sorular açılır. İstersen kısa bir reklam izleyip 3 soru daha oynayabilirsin.'
+      : 'More unlock tomorrow. Or watch a short ad to play 3 more now.';
+  String get extraWatchAd =>
+      isTr ? 'Reklam izle, 3 soru daha oyna' : 'Watch an ad for 3 more';
+  String get extraAdUnavailable => isTr
+      ? 'Şu an reklam hazır değil. Biraz sonra tekrar dene.'
+      : 'No ad is ready right now. Try again in a bit.';
+  String get extraNext => isTr ? 'Sonraki ikilem' : 'Next dilemma';
+  String get extraAllPlayed => isTr
+      ? 'Hepsini oynadın! Yeni ikilemler yolda.'
+      : 'You\'ve played them all! New ones are on the way.';
+  String get extraLoadFailed => isTr
+      ? 'Ek sorular yüklenemedi. Bağlantını kontrol et.'
+      : 'Couldn\'t load extra dilemmas. Check your connection.';
+  String extraCrowd(int pctA, int total) => isTr
+      ? '$total kişiden %$pctA A dedi'
+      : '$pctA% of $total people picked A';
+  String get extraFirstVoter =>
+      isTr ? 'Bu soruda ilk oy sensin!' : 'You\'re the first to vote on this one!';
+
+  // ---- Lobi skor tablosu ----
+  String get leaderboardTitle =>
+      isTr ? 'HAFTALIK SKOR TABLOSU' : 'WEEKLY LEADERBOARD';
+  String leaderboardPoints(int pts) => isTr ? '$pts puan' : '$pts pts';
+  String get leaderboardEmpty => isTr
+      ? 'Puanlar her gece kesinleşince burada görünür.'
+      : 'Points show up here after each nightly settlement.';
+  String leaderboardTotal(int pts) =>
+      isTr ? 'Toplam $pts' : 'Total $pts';
+
+  // ---- Rozetler ----
+  String get badgesTitle => isTr ? 'ROZETLER' : 'BADGES';
+  String badgesEarned(int n, int total) =>
+      isTr ? '$n / $total kazanıldı' : '$n / $total earned';
+  String badgeName(String id) => switch (id) {
+        'firstVote' => isTr ? 'İlk Oy' : 'First Vote',
+        'streak3' => isTr ? '3 Günlük Seri' : '3-Day Streak',
+        'streak7' => isTr ? 'Haftalık Seri' : 'Week Streak',
+        'streak30' => isTr ? 'Aylık Seri' : 'Month Streak',
+        'bullseye' => isTr ? 'Tam İsabet' : 'Bullseye',
+        'sharpshooter' => isTr ? 'Keskin Nişancı' : 'Sharpshooter',
+        'maverick' => isTr ? 'Aykırı' : 'Maverick',
+        _ => isTr ? '500 Puan' : '500 Points',
+      };
+  String badgeHint(String id) => switch (id) {
+        'firstVote' => isTr ? 'İlk ikilemine oy ver' : 'Vote on your first dilemma',
+        'streak3' => isTr ? '3 gün üst üste oyna' : 'Play 3 days in a row',
+        'streak7' => isTr ? '7 gün üst üste oyna' : 'Play 7 days in a row',
+        'streak30' => isTr ? '30 gün üst üste oyna' : 'Play 30 days in a row',
+        'bullseye' =>
+          isTr ? 'Kitleyi %3 içinde tahmin et' : 'Guess the crowd within 3%',
+        'sharpshooter' =>
+          isTr ? '5 kez tam isabet yap' : 'Land 5 bullseyes',
+        'maverick' => isTr
+            ? 'Azınlık tarafını 5 kez seç'
+            : 'Pick the minority side 5 times',
+        _ => isTr ? 'Toplam 500 puana ulaş' : 'Reach 500 total points',
+      };
+
+  // ---- Haftalık özet ----
+  String get recapTitle => isTr ? 'SON 7 GÜNÜN' : 'YOUR LAST 7 DAYS';
+  String get recapEmpty => isTr
+      ? 'Puanlanmış oyların burada özetlenir.'
+      : 'Your settled votes get summarized here.';
+  String get recapVotes => isTr ? 'Oy' : 'Votes';
+  String get recapPoints => isTr ? 'Puan' : 'Points';
+  String get recapAvgOff => isTr ? 'Ort. sapma' : 'Avg. miss';
+  String get recapBest => isTr ? 'En iyi gün' : 'Best day';
+  String get recapShare => isTr ? 'Özeti paylaş' : 'Share recap';
+  String recapShareText(int votes, int pts) => isTr
+      ? 'Son 7 günde İkilem\'de $votes oy verdim ve $pts puan topladım! Sen de dene.'
+      : 'This week in Dilemma I cast $votes votes and scored $pts points! Try it.';
+
+  // ---- Bildirim izni ----
+  String get notifAskTitle =>
+      isTr ? 'Yarınki ikilemi kaçırma' : 'Never miss tomorrow\'s dilemma';
+  String get notifAskBody => isTr
+      ? 'Her gün yeni ikilem geldiğinde ve serin bozulmak üzereyken sana haber verelim mi?'
+      : 'Want a heads-up when a new dilemma drops and when your streak is about to expire?';
+  String get notifAskYes => isTr ? 'Evet, haber ver' : 'Yes, remind me';
+  String get notifAskNo => isTr ? 'Şimdi değil' : 'Not now';
 }
 
 class _AppLocalizationsDelegate

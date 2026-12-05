@@ -29,6 +29,9 @@ class ProfileContent extends StatelessWidget {
   final VoidCallback? onLinkGoogle;
   final VoidCallback? onSignOut;
 
+  /// Haftalık özet + rozetler (veri ProfileScreen'den gelir).
+  final Widget? achievements;
+
   const ProfileContent({
     super.key,
     required this.streak,
@@ -40,6 +43,7 @@ class ProfileContent extends StatelessWidget {
     this.accountEmail,
     this.onLinkGoogle,
     this.onSignOut,
+    this.achievements,
   });
 
   @override
@@ -191,6 +195,10 @@ class ProfileContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (achievements != null) ...[
+            achievements!,
+            const SizedBox(height: 16),
+          ],
           // Görünüm / Tema Seçici
           ValueListenableBuilder<ThemeMode>(
             valueListenable: ThemeController.instance,

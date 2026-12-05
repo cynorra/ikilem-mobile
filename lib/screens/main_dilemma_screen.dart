@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/analytics_service.dart';
+import '../services/local_notification_service.dart';
 import '../services/performance_monitor.dart';
 import '../services/rewarded_streak_service.dart';
 import '../services/settlement_service.dart';
@@ -19,6 +20,8 @@ import '../utils/server_time_util.dart';
 import '../utils/streak_util.dart';
 import '../utils/story_share_util.dart';
 import '../widgets/dilemma_ad_banner.dart';
+import '../widgets/persona_insight.dart';
+import '../widgets/play_more_button.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/result_bar.dart';
 import '../widgets/today_view.dart';
@@ -192,6 +195,8 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           todayDate: _todayDate,
           choice: _userChoice!,
           predictedA: predicted,
+          questionTraits:
+              (_questionData?['traits'] as Map?)?.cast<String, dynamic>(),
         );
       }
 
@@ -210,6 +215,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           _isSubmitting = false;
         });
         if (Firebase.apps.isNotEmpty) _loadStreak();
+        _afterVoteNotifications();
       }
     } catch (e, st) {
       PerformanceMonitor.recordNonFatal(e, st, reason: 'Vote submission');
@@ -219,6 +225,42 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
         );
       }
+    }
+  }
+
+  /// Oydan sonra: bugünkü seri hatırlatıcısını yarına ertele ve (ilk kez)
+  /// kullanıcı değeri görmüşken bildirim izni iste.
+  Future<void> _afterVoteNotifications() async {
+    try {
+      await LocalNotificationService.scheduleDailyNotifications(
+        votedToday: true,
+      );
+      if (!await LocalNotificationService.shouldAskPermission() || !mounted) {
+        return;
+      }
+      final l10n = AppLocalizations.of(context);
+      await LocalNotificationService.markAsked();
+      if (!mounted) return;
+      final yes = await showPremiumDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.notifAskTitle),
+          content: Text(l10n.notifAskBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.notifAskNo),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.notifAskYes),
+            ),
+          ],
+        ),
+      );
+      if (yes == true) await LocalNotificationService.requestPermission();
+    } catch (e, st) {
+      PerformanceMonitor.recordNonFatal(e, st, reason: 'Notification prompt');
     }
   }
 
@@ -349,6 +391,10 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
                   predictedA: _myPrediction,
                 )
               : null,
+          insight: _hasVotedToday && Firebase.apps.isNotEmpty
+              ? PersonaInsight(todayDate: _todayDate)
+              : null,
+          playMore: Firebase.apps.isNotEmpty ? const PlayMoreButton() : null,
           footer: const DilemmaAdBanner(),
         ),
       ),

@@ -219,6 +219,9 @@ class LobbyMember {
   final bool votedToday;
   final bool isAdmin;
   final bool isMe;
+  final int weekScore; // bu haftanın puanı
+  final int totalScore;
+  final int streak;
 
   const LobbyMember({
     required this.name,
@@ -226,6 +229,9 @@ class LobbyMember {
     required this.votedToday,
     this.isAdmin = false,
     this.isMe = false,
+    this.weekScore = 0,
+    this.totalScore = 0,
+    this.streak = 0,
   });
 }
 
@@ -433,6 +439,13 @@ class LobbyRoom extends StatelessWidget {
               ),
             ),
           ],
+          if (members.length >= 2) ...[
+            const SizedBox(height: 20),
+            StaggeredEntrance(
+              index: 1,
+              child: _Leaderboard(members: members),
+            ),
+          ],
           const SizedBox(height: 20),
           Row(
             children: [
@@ -555,6 +568,103 @@ class _MemberTile extends StatelessWidget {
               ),
               child: Text(l10n.nudgeAction),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Haftalık skor tablosu: önce haftalık puan, eşitlikte toplam puan.
+class _Leaderboard extends StatelessWidget {
+  final List<LobbyMember> members;
+
+  const _Leaderboard({required this.members});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final ranked = [...members]..sort((a, b) {
+        final w = b.weekScore.compareTo(a.weekScore);
+        return w != 0 ? w : b.totalScore.compareTo(a.totalScore);
+      });
+    final anyScore = ranked.any((m) => m.weekScore > 0 || m.totalScore > 0);
+    const medals = [Color(0xFFF5B83D), Color(0xFFB0B6C0), Color(0xFFC98B5A)];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color: s.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: s.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.leaderboardTitle,
+            style: TextStyle(
+              color: s.onSurfaceVariant,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (!anyScore)
+            Text(
+              l10n.leaderboardEmpty,
+              style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
+            )
+          else
+            for (int i = 0; i < ranked.length && i < 10; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: i < 3
+                          ? Icon(Icons.emoji_events_rounded,
+                              size: 20, color: medals[i])
+                          : Text(
+                              '${i + 1}',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: s.onSurfaceVariant,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        ranked[i].isMe ? '${ranked[i].name} ⭐' : ranked[i].name,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight:
+                              ranked[i].isMe ? FontWeight.w900 : FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (ranked[i].streak > 0) ...[
+                      Icon(Icons.local_fire_department_rounded,
+                          size: 15, color: AppColors.goldFor(Theme.of(context).brightness)),
+                      Text(
+                        '${ranked[i].streak}  ',
+                        style: const TextStyle(
+                            fontSize: 12.5, fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                    Text(
+                      l10n.leaderboardPoints(ranked[i].weekScore),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w900),
+                    ),
+                  ],
+                ),
+              ),
         ],
       ),
     );

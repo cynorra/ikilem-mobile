@@ -11,6 +11,32 @@
         },
         "total": {
           ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+        },
+        "seg": {
+          "$group": {
+            ".validate": "$group.matches(/^(prag|ideal|risk|cautious|indiv|comm)$/)",
+            "count_a": {
+              ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+            },
+            "count_b": {
+              ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+            }
+          }
+        }
+      }
+    },
+    "extra_counts": {
+      "$id": {
+        ".read": "auth != null",
+        ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/)",
+        "count_a": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+        },
+        "count_b": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+        },
+        "total": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
         }
       }
     }
