@@ -148,7 +148,8 @@ class TodayView extends StatelessWidget {
                           // Üst satır: tarih rozeti, seri rozeti, paylaş
                           Row(
                             children: [
-                              Container(
+                              Flexible(
+                                child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
@@ -168,17 +169,23 @@ class TodayView extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 7),
-                                    Text(
-                                      dayLabel,
-                                      style: TextStyle(
-                                        color: s.onSurfaceVariant,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
+                                    Flexible(
+                                      child: Text(
+                                        dayLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: s.onSurfaceVariant,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
+                              ),
+                              const SizedBox(width: 8),
                               const Spacer(),
                               if (streak > 0)
                                 Container(
@@ -337,12 +344,15 @@ class TodayView extends StatelessWidget {
                               Icon(Icons.schedule_rounded,
                                   size: 14, color: s.onSurfaceVariant),
                               const SizedBox(width: 5),
-                              Text(
-                                l10n.scoreSettlesMidnight,
-                                style: TextStyle(
-                                  color: s.onSurfaceVariant,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
+                              Flexible(
+                                child: Text(
+                                  l10n.scoreSettlesMidnight,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: s.onSurfaceVariant,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],

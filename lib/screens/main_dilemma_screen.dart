@@ -222,7 +222,15 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+          SnackBar(
+            content: Text(
+              // Kendi (yerelleştirilmiş) istisnalarımızı göster; ham Firebase
+              // hata metinlerini kullanıcıya sızdırma.
+              e is FirebaseException
+                  ? AppLocalizations.of(context).errGeneric
+                  : e.toString().replaceFirst('Exception: ', ''),
+            ),
+          ),
         );
       }
     }

@@ -498,6 +498,27 @@ class AppLocalizations {
       : 'Want a heads-up when a new dilemma drops and when your streak is about to expire?';
   String get notifAskYes => isTr ? 'Evet, haber ver' : 'Yes, remind me';
   String get notifAskNo => isTr ? 'Şimdi değil' : 'Not now';
+
+  // ---- Bildirim ayarları ----
+  String get notifSettingsTitle => isTr ? 'BİLDİRİMLER' : 'NOTIFICATIONS';
+  String get notifToggleDaily =>
+      isTr ? 'Günlük yeni ikilem' : 'Daily new dilemma';
+  String get notifToggleDailyDesc => isTr
+      ? 'Yeni soru geldiğinde haber ver'
+      : 'Get a nudge when a new question drops';
+  String get notifToggleStreak =>
+      isTr ? 'Akşam seri hatırlatıcısı' : 'Evening streak reminder';
+  String get notifToggleStreakDesc => isTr
+      ? 'Bugün oy vermediysen serini korumak için hatırlat'
+      : 'Remind me to keep my streak if I haven\'t voted yet';
+  String get notifSystemBlocked => isTr
+      ? 'Bildirimler sistem ayarlarında bu uygulama için kapalı. Hatırlatma almak için telefon ayarlarından aç.'
+      : 'Notifications are turned off for this app in system settings. Turn them on there to get reminders.';
+
+  // ---- Genel hata ----
+  String get errGeneric => isTr
+      ? 'Bir şeyler ters gitti. Bağlantını kontrol edip tekrar dene.'
+      : 'Something went wrong. Check your connection and try again.';
 }
 
 class _AppLocalizationsDelegate

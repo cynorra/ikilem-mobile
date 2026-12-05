@@ -316,13 +316,17 @@ class LobbyRoom extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              code,
-                              style: const TextStyle(
-                                fontSize: 32,
-                                height: 1.05,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 4,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                code,
+                                style: const TextStyle(
+                                  fontSize: 32,
+                                  height: 1.05,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 4,
+                                ),
                               ),
                             ),
                           ],
@@ -369,16 +373,19 @@ class LobbyRoom extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          l10n.lobbySplitLabel,
-                          style: TextStyle(
-                            color: s.onSurfaceVariant,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
+                        Expanded(
+                          child: Text(
+                            l10n.lobbySplitLabel,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: s.onSurfaceVariant,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Text(
                           '$countA A  •  $countB B',
                           style: TextStyle(
@@ -449,15 +456,18 @@ class LobbyRoom extends StatelessWidget {
           const SizedBox(height: 20),
           Row(
             children: [
-              Text(
-                l10n.membersLabel,
-                style: TextStyle(
-                  color: s.onSurfaceVariant,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  l10n.membersLabel,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: s.onSurfaceVariant,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 l10n.votedProgress(voted, members.length),
                 style: TextStyle(
@@ -648,19 +658,36 @@ class _Leaderboard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (ranked[i].streak > 0) ...[
-                      Icon(Icons.local_fire_department_rounded,
-                          size: 15, color: AppColors.goldFor(Theme.of(context).brightness)),
-                      Text(
-                        '${ranked[i].streak}  ',
-                        style: const TextStyle(
-                            fontSize: 12.5, fontWeight: FontWeight.w800),
+                    // Sağ taraf (seri + puan) dar ekran/büyük yazıda küçülür, taşmaz.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 112),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (ranked[i].streak > 0) ...[
+                              Icon(Icons.local_fire_department_rounded,
+                                  size: 15,
+                                  color: AppColors.goldFor(
+                                      Theme.of(context).brightness)),
+                              Text(
+                                '${ranked[i].streak}  ',
+                                style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800),
+                              ),
+                            ],
+                            Text(
+                              l10n.leaderboardPoints(ranked[i].weekScore),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.w900),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                    Text(
-                      l10n.leaderboardPoints(ranked[i].weekScore),
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w900),
                     ),
                   ],
                 ),

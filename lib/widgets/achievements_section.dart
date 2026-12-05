@@ -148,7 +148,7 @@ class _RecapCardState extends State<_RecapCard> {
                     _Tile(label: l10n.recapPoints, value: '${r.points}'),
                     _Tile(
                       label: l10n.recapAvgOff,
-                      value: '±${r.avgMiss.toStringAsFixed(0)}%',
+                      value: '±${l10n.percentFormatted(r.avgMiss.round())}',
                     ),
                   ],
                 ),
@@ -242,7 +242,13 @@ class _BadgesCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(l10n.badgesTitle, style: _sectionStyle(s)),
+              Flexible(
+                child: Text(
+                  l10n.badgesTitle,
+                  overflow: TextOverflow.ellipsis,
+                  style: _sectionStyle(s),
+                ),
+              ),
               const Spacer(),
               Text(
                 l10n.badgesEarned(earned, list.length),

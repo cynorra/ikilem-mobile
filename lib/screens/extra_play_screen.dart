@@ -282,13 +282,13 @@ class _CrowdBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('$pctA% A',
+            Text('${l10n.percentFormatted(pctA)} A',
                 style: const TextStyle(
                     color: AppColors.a,
                     fontSize: 18,
                     fontWeight: FontWeight.w900)),
             const Spacer(),
-            Text('B ${100 - pctA}%',
+            Text('B ${l10n.percentFormatted(100 - pctA)}',
                 style: const TextStyle(
                     color: AppColors.b,
                     fontSize: 18,

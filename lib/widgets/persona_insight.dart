@@ -19,78 +19,95 @@ class PersonaInsight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (Firebase.apps.isEmpty) return const SizedBox.shrink();
-    final s = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-
     return StreamBuilder<DatabaseEvent>(
       stream:
           FirebaseDatabase.instance.ref('daily_counts/$todayDate/seg').onValue,
       builder: (context, snap) {
         final raw = snap.data?.snapshot.value;
-        final seg = raw is Map ? raw : const {};
+        return PersonaInsightView(seg: raw is Map ? raw : const {});
+      },
+    );
+  }
+}
 
-        ({int a, int b}) counts(String key) {
-          final m = seg[key];
-          if (m is! Map) return (a: 0, b: 0);
-          return (
-            a: (m['count_a'] as num?)?.toInt() ?? 0,
-            b: (m['count_b'] as num?)?.toInt() ?? 0,
-          );
-        }
+/// Kırılım kartının çizimi (RTDB'den bağımsız; boyut testleri için ayrıldı).
+class PersonaInsightView extends StatelessWidget {
+  final Map seg;
 
-        final rows = <Widget>[];
-        for (final axis in TraitUtil.axes) {
-          for (final key in [
-            TraitUtil.negativeKey[axis]!,
-            TraitUtil.positiveKey[axis]!,
-          ]) {
-            final c = counts(key);
-            final total = c.a + c.b;
-            if (total < minVotes) continue;
-            rows.add(_SegRow(
-              label: l10n.segmentLabel(key),
-              pctA: ((c.a / total) * 100).round(),
-              caption: l10n.insightPickedA(((c.a / total) * 100).round()),
-            ));
-          }
-        }
+  const PersonaInsightView({super.key, required this.seg});
 
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          decoration: BoxDecoration(
-            color: s.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: s.outlineVariant),
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+
+    ({int a, int b}) counts(String key) {
+      final m = seg[key];
+      if (m is! Map) return (a: 0, b: 0);
+      return (
+        a: (m['count_a'] as num?)?.toInt() ?? 0,
+        b: (m['count_b'] as num?)?.toInt() ?? 0,
+      );
+    }
+
+    final rows = <Widget>[];
+    for (final axis in TraitUtil.axes) {
+      for (final key in [
+        TraitUtil.negativeKey[axis]!,
+        TraitUtil.positiveKey[axis]!,
+      ]) {
+        final c = counts(key);
+        final total = c.a + c.b;
+        if (total < PersonaInsight.minVotes) continue;
+        final pct = ((c.a / total) * 100).round();
+        rows.add(_SegRow(
+          label: l10n.segmentLabel(key),
+          pctA: pct,
+          caption: l10n.insightPickedA(pct),
+        ));
+      }
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: s.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: s.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.insightTitle,
+            style: TextStyle(
+              color: s.onSurfaceVariant,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.insightTitle,
-                style: TextStyle(
-                  color: s.onSurfaceVariant,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (rows.isEmpty)
-                Text(
-                  l10n.insightCollecting,
-                  style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
-                )
-              else
-                Wrap(
+          const SizedBox(height: 8),
+          if (rows.isEmpty)
+            Text(
+              l10n.insightCollecting,
+              style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, c) {
+                // Dar ekranda tek sütun, geniş ekranda yan yana; taşma olmaz.
+                final w = c.maxWidth >= 380 ? (c.maxWidth - 18) / 2 : c.maxWidth;
+                return Wrap(
                   spacing: 18,
                   runSpacing: 8,
-                  children: [for (final r in rows) SizedBox(width: 170, child: r)],
-                ),
-            ],
-          ),
-        );
-      },
+                  children: [for (final r in rows) SizedBox(width: w, child: r)],
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 }

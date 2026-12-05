@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/app_links.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'notification_settings_card.dart';
 import 'premium_motion.dart';
 import 'responsive_container.dart';
 
@@ -32,6 +33,9 @@ class ProfileContent extends StatelessWidget {
   /// Haftalık özet + rozetler (veri ProfileScreen'den gelir).
   final Widget? achievements;
 
+  /// Bildirim ayarları kartı (eklenti gerektirir; testlerde kapatılır).
+  final bool showNotificationSettings;
+
   const ProfileContent({
     super.key,
     required this.streak,
@@ -44,6 +48,7 @@ class ProfileContent extends StatelessWidget {
     this.onLinkGoogle,
     this.onSignOut,
     this.achievements,
+    this.showNotificationSettings = true,
   });
 
   @override
@@ -90,13 +95,17 @@ class ProfileContent extends StatelessWidget {
                       child: Icon(archetypeIcon, color: Colors.white, size: 22),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      l10n.characterSection,
-                      style: TextStyle(
-                        color: s.onSurfaceVariant,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4,
+                    Expanded(
+                      child: Text(
+                        l10n.characterSection,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: s.onSurfaceVariant,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                        ),
                       ),
                     ),
                   ],
@@ -197,6 +206,10 @@ class ProfileContent extends StatelessWidget {
           const SizedBox(height: 16),
           if (achievements != null) ...[
             achievements!,
+            const SizedBox(height: 16),
+          ],
+          if (showNotificationSettings) ...[
+            const NotificationSettingsCard(),
             const SizedBox(height: 16),
           ],
           // Görünüm / Tema Seçici
@@ -545,32 +558,47 @@ class _TraitBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              left,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: (!neutral && !toRight)
-                    ? FontWeight.w800
-                    : FontWeight.w600,
-                color: (!neutral && !toRight) ? s.onSurface : s.onSurfaceVariant,
+            Flexible(
+              child: Text(
+                left,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: (!neutral && !toRight)
+                      ? FontWeight.w800
+                      : FontWeight.w600,
+                  color:
+                      (!neutral && !toRight) ? s.onSurface : s.onSurfaceVariant,
+                ),
               ),
             ),
             if (neutral)
-              Text(
-                balancedLabel,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: s.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  balancedLabel,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: s.onSurfaceVariant,
+                  ),
                 ),
               ),
-            Text(
-              right,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight:
-                    (!neutral && toRight) ? FontWeight.w800 : FontWeight.w600,
-                color: (!neutral && toRight) ? s.onSurface : s.onSurfaceVariant,
+            Flexible(
+              child: Text(
+                right,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      (!neutral && toRight) ? FontWeight.w800 : FontWeight.w600,
+                  color:
+                      (!neutral && toRight) ? s.onSurface : s.onSurfaceVariant,
+                ),
               ),
             ),
           ],
