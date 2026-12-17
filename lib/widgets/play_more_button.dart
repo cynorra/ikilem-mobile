@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/extra_play_screen.dart';
@@ -15,8 +16,10 @@ class PlayMoreButton extends StatefulWidget {
 
 class _PlayMoreButtonState extends State<PlayMoreButton> {
   late Future<int> _left = ExtraPlayService.remainingToday();
+  bool _pressed = false;
 
   Future<void> _open() async {
+    HapticFeedback.selectionClick();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ExtraPlayScreen()),
     );
@@ -31,31 +34,54 @@ class _PlayMoreButtonState extends State<PlayMoreButton> {
       future: _left,
       builder: (context, snap) {
         final left = snap.data ?? ExtraPlayService.freePerDay;
-        return Material(
-          color: s.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: _open,
+        return GestureDetector(
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: _open,
+          child: AnimatedScale(
+            scale: _pressed ? 0.975 : 1.0,
+            duration: const Duration(milliseconds: 110),
+            curve: Curves.easeOutCubic,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                color: s.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: s.outlineVariant),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [AppColors.a, AppColors.b],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.a.withValues(alpha: 0.24),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    child: const Icon(Icons.bolt_rounded,
-                        color: Colors.white, size: 20),
+                    child: const Icon(
+                      Icons.bolt_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -65,12 +91,16 @@ class _PlayMoreButtonState extends State<PlayMoreButton> {
                         Text(
                           l10n.playMoreTitle,
                           style: const TextStyle(
-                              fontSize: 14.5, fontWeight: FontWeight.w800),
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         Text(
                           l10n.playMoreSubtitle(left),
                           style: TextStyle(
-                              color: s.onSurfaceVariant, fontSize: 12.5),
+                            color: s.onSurfaceVariant,
+                            fontSize: 12.5,
+                          ),
                         ),
                       ],
                     ),

@@ -1,10 +1,10 @@
-import '../services/consent_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../config/ad_config.dart';
 import '../l10n/app_localizations.dart';
+import '../services/consent_service.dart';
 import '../services/extra_play_service.dart';
 import '../services/performance_monitor.dart';
 import '../theme/app_theme.dart';
@@ -49,8 +49,8 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
     setState(() => _phase = _Phase.loading);
     try {
       _left = await ExtraPlayService.remainingToday();
+      if (_left <= 1) _loadAd();
       if (_left <= 0) {
-        _loadAd();
         if (mounted) setState(() => _phase = _Phase.limit);
         return;
       }
@@ -82,7 +82,11 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _adLoading = false;
-          _ad = ad;
+          if (!mounted) {
+            ad.dispose();
+            return;
+          }
+          setState(() => _ad = ad);
         },
         onAdFailedToLoad: (err) {
           _adLoading = false;
@@ -102,6 +106,7 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
     try {
       final r = await ExtraPlayService.vote(_question!, choice);
       _left = await ExtraPlayService.remainingToday();
+      if (_left <= 1) _loadAd();
       if (mounted) {
         setState(() {
           _result = r;
@@ -154,36 +159,37 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
     Widget body;
     switch (_phase) {
       case _Phase.loading:
-        body = const BrandedLoader();
+        body = const BrandedLoader(key: ValueKey('loading'));
       case _Phase.error:
         body = _Message(
+          key: const ValueKey('error'),
           icon: Icons.wifi_off_rounded,
           text: l10n.extraLoadFailed,
-          action: FilledButton.icon(
+          action: PremiumButton(
+            label: l10n.retry,
+            icon: Icons.refresh_rounded,
             onPressed: _loadNext,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(l10n.retry),
           ),
         );
       case _Phase.allPlayed:
         body = _Message(
+          key: const ValueKey('allPlayed'),
           icon: Icons.emoji_events_rounded,
           text: l10n.extraAllPlayed,
         );
       case _Phase.limit:
         body = _Message(
+          key: const ValueKey('limit'),
           icon: Icons.hourglass_bottom_rounded,
           title: l10n.extraLimitTitle,
           text: l10n.extraLimitBody,
           action: AdConfig.hasRewarded
-              ? FilledButton.icon(
+              ? PremiumButton(
+                  label: l10n.extraWatchAd,
+                  icon: Icons.play_circle_outline_rounded,
+                  gradient: AppColors.choiceGradient('A'),
+                  enableSheen: true,
                   onPressed: _watchAd,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.a,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.play_circle_outline_rounded),
-                  label: Text(l10n.extraWatchAd),
                 )
               : null,
         );
@@ -194,18 +200,78 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
         final a = LocaleHelper.extractOptionA(data, lang: lang);
         final b = LocaleHelper.extractOptionB(data, lang: lang);
         final done = _phase == _Phase.result;
-        body = ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          children: [
-            Text(
-              l10n.extraLeftToday(_left),
-              style: TextStyle(
-                color: s.onSurfaceVariant,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+        final vsBadge = AnimatedOpacity(
+          duration: const Duration(milliseconds: 220),
+          opacity: _choice == null ? 1.0 : 0.0,
+          child: AnimatedScale(
+            duration: const Duration(milliseconds: 220),
+            scale: _choice == null ? 1.0 : 0.72,
+            child: IgnorePointer(
+              child: Container(
+                width: 42,
+                height: 42,
+                padding: const EdgeInsets.all(2.2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [AppColors.a, AppColors.b],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.16),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: s.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    l10n.vsBadge,
+                    style: TextStyle(
+                      color: s.onSurface,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 8),
+          ),
+        );
+
+        body = ListView(
+          key: ValueKey('q_${_question!.id}'),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                decoration: BoxDecoration(
+                  color: s.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: s.outlineVariant),
+                ),
+                child: Text(
+                  l10n.extraLeftToday(_left),
+                  style: TextStyle(
+                    color: s.onSurfaceVariant,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
             Text(
               LocaleHelper.extractTitle(data, lang: lang),
               style: const TextStyle(
@@ -220,7 +286,7 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
               builder: (context, c) {
                 final wide = c.maxWidth > 560;
                 final cardA = SizedBox(
-                  height: 150,
+                  height: 156,
                   child: ChoiceCard(
                     label: 'A',
                     text: a,
@@ -230,7 +296,7 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
                   ),
                 );
                 final cardB = SizedBox(
-                  height: 150,
+                  height: 156,
                   child: ChoiceCard(
                     label: 'B',
                     text: b,
@@ -239,17 +305,24 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
                     onTap: done || _busy ? null : () => _vote('B'),
                   ),
                 );
-                return wide
-                    ? Row(
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (wide)
+                      Row(
                         children: [
                           Expanded(child: cardA),
                           const SizedBox(width: 12),
                           Expanded(child: cardB),
                         ],
                       )
-                    : Column(
+                    else
+                      Column(
                         children: [cardA, const SizedBox(height: 12), cardB],
-                      );
+                      ),
+                    vsBadge,
+                  ],
+                );
               },
             ),
             const SizedBox(height: 16),
@@ -259,22 +332,42 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
                 style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5),
               ),
             if (done && _result != null) ...[
-              _CrowdBar(pctA: _result!.pctA, total: _result!.total),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _loadNext,
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: Text(l10n.extraNext),
+              StaggeredEntrance(
+                index: 0,
+                child: _CrowdBar(pctA: _result!.pctA, total: _result!.total),
+              ),
+              const SizedBox(height: 18),
+              StaggeredEntrance(
+                index: 1,
+                child: PremiumButton(
+                  label: l10n.extraNext,
+                  icon: Icons.arrow_forward_rounded,
+                  enableSheen: true,
+                  onPressed: _loadNext,
+                ),
               ),
             ],
           ],
         );
     }
 
-    // Ayrı bir rota olduğu için kabuğun arka planı yok: tema yüzeyini kullan.
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.extraScreenTitle)),
-      body: ResponsiveContainer(maxWidth: 760, child: body),
+      backgroundColor: s.surface,
+      body: AmbientDilemmaBackdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(title: Text(l10n.extraScreenTitle)),
+          body: ResponsiveContainer(
+            maxWidth: 760,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: body,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -288,56 +381,64 @@ class _CrowdBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              '${l10n.percentFormatted(pctA)} A',
-              style: const TextStyle(
-                color: AppColors.a,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              'B ${l10n.percentFormatted(100 - pctA)}',
-              style: const TextStyle(
-                color: AppColors.b,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox(
-            width: double.infinity,
-            height: 10,
-            child: Row(
-              children: [
-                Expanded(
-                  flex: pctA.clamp(1, 99),
-                  child: Container(color: AppColors.a),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: s.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: s.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                '${l10n.percentFormatted(pctA)} A',
+                style: const TextStyle(
+                  color: AppColors.a,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
                 ),
-                Expanded(
-                  flex: (100 - pctA).clamp(1, 99),
-                  child: Container(color: AppColors.b),
+              ),
+              const Spacer(),
+              Text(
+                'B ${l10n.percentFormatted(100 - pctA)}',
+                style: const TextStyle(
+                  color: AppColors.b,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              width: double.infinity,
+              height: 10,
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: pctA.clamp(1, 99),
+                    child: Container(color: AppColors.a),
+                  ),
+                  Expanded(
+                    flex: (100 - pctA).clamp(1, 99),
+                    child: Container(color: AppColors.b),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          total <= 1 ? l10n.extraFirstVoter : l10n.extraCrowd(pctA, total),
-          style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
-        ),
-      ],
+          const SizedBox(height: 8),
+          Text(
+            total <= 1 ? l10n.extraFirstVoter : l10n.extraCrowd(pctA, total),
+            style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -348,6 +449,7 @@ class _Message extends StatelessWidget {
   final String text;
   final Widget? action;
   const _Message({
+    super.key,
     required this.icon,
     required this.text,
     this.title,
@@ -358,31 +460,47 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 52, color: s.onSurfaceVariant),
-            const SizedBox(height: 14),
-            if (title != null) ...[
-              Text(
-                title!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  color: s.surfaceContainerLow,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: s.outlineVariant, width: 1.5),
                 ),
+                child: Icon(icon, size: 38, color: s.onSurfaceVariant),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 18),
+              if (title != null) ...[
+                Text(
+                  title!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: s.onSurfaceVariant, height: 1.4),
+              ),
+              if (action != null) ...[
+                const SizedBox(height: 22),
+                SizedBox(width: double.infinity, child: action!),
+              ],
             ],
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: s.onSurfaceVariant, height: 1.4),
-            ),
-            if (action != null) ...[const SizedBox(height: 20), action!],
-          ],
+          ),
         ),
       ),
     );

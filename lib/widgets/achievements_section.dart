@@ -106,16 +106,19 @@ class _RecapCardState extends State<_RecapCard> {
   Future<WeekRecap?> _load() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
-    final snap = await FirebaseFirestore.instance
-        .collection('user_history')
-        .doc(uid)
-        .collection('votes')
-        .orderBy(FieldPath.documentId, descending: true)
-        .limit(8)
-        .get();
-    return WeekRecap.compute([
-      for (final d in snap.docs) (d.id, d.data()),
-    ], ServerTimeUtil.getTodayDateString());
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('user_history')
+          .doc(uid)
+          .collection('votes')
+          .get();
+      final docs = [...snap.docs]..sort((a, b) => b.id.compareTo(a.id));
+      return WeekRecap.compute([
+        for (final d in docs.take(14)) (d.id, d.data()),
+      ], ServerTimeUtil.getTodayDateString());
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -268,66 +271,96 @@ class _BadgesCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 12,
-            children: [
-              for (final b in list)
-                SizedBox(
-                  width: 150,
-                  child: Tooltip(
-                    message: l10n.badgeHint(b.id.name),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: b.earned
-                                ? AppColors.gold.withValues(alpha: 0.2)
-                                : s.surfaceContainerHighest,
-                          ),
-                          child: Icon(
-                            _badgeIcon(b.id),
-                            size: 22,
-                            color: b.earned
-                                ? AppColors.goldFor(brightness)
-                                : s.onSurfaceVariant.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.badgeName(b.id.name),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: b.earned ? null : s.onSurfaceVariant,
-                                ),
+          LayoutBuilder(
+            builder: (context, c) {
+              final cols = c.maxWidth >= 480 ? 3 : 2;
+              const spacing = 10.0;
+              final itemW = ((c.maxWidth - (cols - 1) * spacing) / cols)
+                  .clamp(120.0, 260.0);
+              return Wrap(
+                spacing: spacing,
+                runSpacing: 12,
+                children: [
+                  for (final b in list)
+                    SizedBox(
+                      width: itemW,
+                      child: Tooltip(
+                        message: l10n.badgeHint(b.id.name),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: b.earned
+                                    ? AppColors.gold.withValues(alpha: 0.20)
+                                    : s.surfaceContainerHighest,
+                                border: b.earned
+                                    ? Border.all(
+                                        color: AppColors.gold
+                                            .withValues(alpha: 0.55),
+                                        width: 1.4,
+                                      )
+                                    : null,
+                                boxShadow: b.earned
+                                    ? [
+                                        BoxShadow(
+                                          color: AppColors.gold
+                                              .withValues(alpha: 0.24),
+                                          blurRadius: 10,
+                                        ),
+                                      ]
+                                    : null,
                               ),
-                              Text(
-                                b.earned
-                                    ? '✓'
-                                    : '${b.current.clamp(0, b.target)}/${b.target}',
-                                style: TextStyle(
-                                  color: s.onSurfaceVariant,
-                                  fontSize: 12,
-                                ),
+                              child: Icon(
+                                _badgeIcon(b.id),
+                                size: 21,
+                                color: b.earned
+                                    ? AppColors.goldFor(brightness)
+                                    : s.onSurfaceVariant.withValues(alpha: 0.5),
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.badgeName(b.id.name),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color:
+                                          b.earned ? null : s.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  Text(
+                                    b.earned
+                                        ? '✓'
+                                        : '${b.current.clamp(0, b.target)}/${b.target}',
+                                    style: TextStyle(
+                                      color: b.earned
+                                          ? AppColors.goldFor(brightness)
+                                          : s.onSurfaceVariant,
+                                      fontSize: 12,
+                                      fontWeight: b.earned
+                                          ? FontWeight.w800
+                                          : FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              );
+            },
           ),
         ],
       ),
