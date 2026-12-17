@@ -73,15 +73,22 @@ class LobbyScreen extends StatelessWidget {
                   );
                 }
 
-                final data = snapshot.data!.data() as Map<String, dynamic>;
+                final rawData = snapshot.data?.data();
+                final data = rawData is Map<String, dynamic>
+                    ? rawData
+                    : <String, dynamic>{};
                 final lobbyName = data['name']?.toString();
-                final members =
-                    (data['members'] as Map<String, dynamic>?) ?? {};
+                final rawMembers = data['members'];
+                final members = rawMembers is Map<String, dynamic>
+                    ? rawMembers
+                    : <String, dynamic>{};
 
                 final currentUid = FirebaseAuth.instance.currentUser?.uid;
                 final thisWeek = WeekUtil.weekId(todayDate);
-                final list = members.entries.map((entry) {
-                  final m = entry.value as Map<String, dynamic>;
+                final list = members.entries
+                    .where((e) => e.value is Map)
+                    .map((entry) {
+                  final m = Map<String, dynamic>.from(entry.value as Map);
                   return LobbyMember(
                     name: (m['name'] ?? l10n.unnamedMember).toString(),
                     choice: m['last_choice']?.toString(),

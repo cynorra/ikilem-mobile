@@ -55,6 +55,14 @@ class AccountDeletionService {
       await batch.commit();
     }
 
+    // 2b. Kişisel davet kodu dokümanını sil (best-effort)
+    try {
+      final inviteCode = prefs.getString('my_invite_code');
+      if (inviteCode != null && inviteCode.isNotEmpty) {
+        await firestore.collection('referrals').doc(inviteCode).delete();
+      }
+    } catch (_) {}
+
     // 3. Ana kullanıcı profil dokümanını sil
     await firestore.collection('users').doc(uid).delete();
 
@@ -64,7 +72,7 @@ class AccountDeletionService {
     } on FirebaseAuthException catch (e) {
       if (e.code != 'requires-recent-login') rethrow;
       await AccountLinkService.reauthenticate();
-      await FirebaseAuth.instance.currentUser!.delete();
+      await FirebaseAuth.instance.currentUser?.delete();
     }
 
     // 5. Yerel verileri temizle ve yeni anonim oturum aç

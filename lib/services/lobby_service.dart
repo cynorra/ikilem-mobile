@@ -42,9 +42,18 @@ class LobbyService {
     return (choice: null, voteDate: null);
   }
 
+  Future<String> _ensureUid() async {
+    final existing = _auth.currentUser?.uid;
+    if (existing != null) return existing;
+    final cred = await _auth.signInAnonymously();
+    final uid = cred.user?.uid;
+    if (uid == null) throw StateError('Auth session unavailable');
+    return uid;
+  }
+
   // Yeni Lobi Kur
   Future<String> createLobby(String lobbyName, String userName) async {
-    final uid = _auth.currentUser!.uid;
+    final uid = await _ensureUid();
     final code = _generateLobbyCode();
     final todayVote = await _todayVoteIfAny();
 
@@ -75,7 +84,7 @@ class LobbyService {
 
   // Koda Göre Lobiye Katıl
   Future<void> joinLobby(String code, String userName) async {
-    final uid = _auth.currentUser!.uid;
+    final uid = await _ensureUid();
     final normalizedCode = code.trim().toUpperCase();
     final docRef = _firestore.collection('lobbies').doc(normalizedCode);
 
@@ -104,7 +113,8 @@ class LobbyService {
 
   // Lobiden ayrıl: üyeliği sil ve kullanıcı dokümanındaki referansı temizle
   Future<void> leaveLobby(String code) async {
-    final uid = _auth.currentUser!.uid;
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
     await _firestore.collection('lobbies').doc(code).update({
       'members.$uid': FieldValue.delete(),
     });

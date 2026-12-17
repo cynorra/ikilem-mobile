@@ -125,7 +125,8 @@ class BottomNavScaffold extends StatefulWidget {
   State<BottomNavScaffold> createState() => _BottomNavScaffoldState();
 }
 
-class _BottomNavScaffoldState extends State<BottomNavScaffold> {
+class _BottomNavScaffoldState extends State<BottomNavScaffold>
+    with WidgetsBindingObserver {
   int _currentIndex = 0;
   int _previousIndex = 0;
   late final String _today;
@@ -134,6 +135,7 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _today = ServerTimeUtil.getTodayDateString();
     _screens = [
       const MainDilemmaScreen(),
@@ -141,6 +143,22 @@ class _BottomNavScaffoldState extends State<BottomNavScaffold> {
       const ArchiveScreen(),
       const ProfileScreen(),
     ];
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Gece yarısı geçildiyse yeni günün ikilemini otomatik yükle.
+      if (ServerTimeUtil.getTodayDateString() != _today) {
+        AppSession.restart();
+      }
+    }
   }
 
   void _selectTab(int idx) {

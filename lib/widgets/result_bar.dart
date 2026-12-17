@@ -46,11 +46,10 @@ class LiveResultBar extends StatelessWidget {
         int percentA = 50;
         int totalVotes = 0;
 
-        if (snapshot.hasData && snapshot.data!.snapshot.value != null) {
-          final data =
-              Map<String, dynamic>.from(snapshot.data!.snapshot.value as Map);
-          final countA = (data['count_a'] as num?)?.toInt() ?? 0;
-          final countB = (data['count_b'] as num?)?.toInt() ?? 0;
+        final raw = snapshot.data?.snapshot.value;
+        if (raw is Map) {
+          final countA = (raw['count_a'] as num?)?.toInt() ?? 0;
+          final countB = (raw['count_b'] as num?)?.toInt() ?? 0;
           totalVotes = countA + countB;
           if (totalVotes > 0) {
             percentA = ((countA / totalVotes) * 100).round();

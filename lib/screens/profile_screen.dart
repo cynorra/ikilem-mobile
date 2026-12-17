@@ -154,12 +154,19 @@ class ProfileScreen extends StatelessWidget {
                   .doc(uid)
                   .snapshots(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData) {
                   return const BrandedLoader();
                 }
 
-                final userData = (snapshot.hasData && snapshot.data!.exists)
-                    ? (snapshot.data!.data() as Map<String, dynamic>)
+                final rawData =
+                    (!snapshot.hasError &&
+                        snapshot.hasData &&
+                        snapshot.data!.exists)
+                    ? snapshot.data!.data()
+                    : null;
+                final userData = rawData is Map<String, dynamic>
+                    ? rawData
                     : <String, dynamic>{};
 
                 final traits =
