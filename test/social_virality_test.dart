@@ -1,6 +1,7 @@
 import 'package:dilemma/l10n/app_localizations.dart';
 import 'package:dilemma/services/extra_play_service.dart';
 import 'package:dilemma/services/referral_service.dart';
+import 'package:dilemma/services/review_prompt_service.dart';
 import 'package:dilemma/theme/app_theme.dart';
 import 'package:dilemma/utils/badge_util.dart';
 import 'package:dilemma/widgets/invite_card.dart';
@@ -246,6 +247,86 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('Her gün tek bir zor seçim'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ReviewPromptService (Play Store policy compliant)', () {
+    test('respects minSessions, cooldown, maxPrompts, and markCompleted',
+        () async {
+      ReviewPromptService.resetSessionFlag();
+      SharedPreferences.setMockInitialValues({});
+
+      // 1. oturum: açılışta değil, oy sonrasında uygun.
+      await ReviewPromptService.recordAppLaunch();
+      expect(await ReviewPromptService.isEligible(), isFalse);
+      expect(await ReviewPromptService.isEligible(fromVote: true), isTrue);
+
+      // 2. oturum: açılışta uygun.
+      await ReviewPromptService.recordAppLaunch();
+      expect(await ReviewPromptService.isEligible(), isTrue);
+
+      // 14 gün bekleme süresi testi
+      final now = DateTime(2026, 12, 17, 12, 0);
+      SharedPreferences.setMockInitialValues({
+        'review_sessions_v1': 5,
+        'review_prompt_count_v1': 1,
+        'review_last_prompt_ms_v1':
+            now.subtract(const Duration(days: 5)).millisecondsSinceEpoch,
+      });
+      expect(await ReviewPromptService.isEligible(now: now), isFalse);
+
+      SharedPreferences.setMockInitialValues({
+        'review_sessions_v1': 5,
+        'review_prompt_count_v1': 1,
+        'review_last_prompt_ms_v1':
+            now.subtract(const Duration(days: 15)).millisecondsSinceEpoch,
+      });
+      expect(await ReviewPromptService.isEligible(now: now), isTrue);
+
+      // En fazla 3 gösterim
+      SharedPreferences.setMockInitialValues({
+        'review_sessions_v1': 10,
+        'review_prompt_count_v1': ReviewPromptService.maxPrompts,
+      });
+      expect(await ReviewPromptService.isEligible(now: now), isFalse);
+
+      // Değerlendirme tamamlandıysa bir daha asla sorulmaz
+      SharedPreferences.setMockInitialValues({'review_sessions_v1': 10});
+      await ReviewPromptService.markCompleted();
+      expect(await ReviewPromptService.isEligible(fromVote: true), isFalse);
+    });
+
+    testWidgets('maybePrompt renders cleanly on 320px and opts out permanently',
+        (tester) async {
+      ReviewPromptService.resetSessionFlag();
+      SharedPreferences.setMockInitialValues({'review_sessions_v1': 2});
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => ReviewPromptService.maybePrompt(ctx),
+              child: const Text('Prompt'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Prompt'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Küçük bir ricamız var ♥'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Zaten yorum yaptım'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      ReviewPromptService.resetSessionFlag();
+      expect(await ReviewPromptService.isEligible(fromVote: true), isFalse);
     });
   });
 }

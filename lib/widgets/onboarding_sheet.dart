@@ -12,16 +12,16 @@ import 'premium_motion.dart';
 class OnboardingSheet {
   static const _prefSeen = 'onboarding_seen_v1';
 
-  static Future<void> showIfNeeded(BuildContext context) async {
+  static Future<bool> showIfNeeded(BuildContext context) async {
     SharedPreferences prefs;
     try {
       prefs = await SharedPreferences.getInstance();
     } catch (_) {
-      return;
+      return false;
     }
-    if (prefs.getBool(_prefSeen) == true) return;
+    if (prefs.getBool(_prefSeen) == true) return false;
     await prefs.setBool(_prefSeen, true);
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -30,6 +30,7 @@ class OnboardingSheet {
       backgroundColor: Colors.transparent,
       builder: (_) => const _OnboardingContent(),
     );
+    return true;
   }
 }
 

@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../services/analytics_service.dart';
 import '../services/local_notification_service.dart';
 import '../services/performance_monitor.dart';
+import '../services/review_prompt_service.dart';
 import '../services/rewarded_streak_service.dart';
 import '../services/settlement_service.dart';
 import '../services/vote_service.dart';
@@ -73,6 +74,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
 
   Future<void> _initializeDay() async {
     final prefs = await SharedPreferences.getInstance();
+    await ReviewPromptService.recordAppLaunch();
     final hasFirebase = Firebase.apps.isNotEmpty;
 
     if (hasFirebase) {
@@ -137,9 +139,14 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
       setState(() {
         _isLoading = false;
       });
-      if (!_hasVotedToday && _questionData != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) OnboardingSheet.showIfNeeded(context);
+      if (_questionData != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          final showedOnboarding =
+              !_hasVotedToday && await OnboardingSheet.showIfNeeded(context);
+          if (!showedOnboarding && mounted) {
+            await ReviewPromptService.maybePrompt(context);
+          }
         });
       }
     }
@@ -224,7 +231,10 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           _isSubmitting = false;
         });
         if (Firebase.apps.isNotEmpty) _loadStreak();
-        _afterVoteNotifications();
+        await _afterVoteNotifications();
+        if (mounted) {
+          await ReviewPromptService.maybePrompt(context, fromVote: true);
+        }
       }
     } catch (e, st) {
       PerformanceMonitor.recordNonFatal(e, st, reason: 'Vote submission');

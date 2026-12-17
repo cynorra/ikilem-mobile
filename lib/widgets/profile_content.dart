@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/app_links.dart';
 import '../l10n/app_localizations.dart';
 import '../services/consent_service.dart';
+import '../services/review_prompt_service.dart';
 import '../theme/app_theme.dart';
 import 'invite_card.dart';
 import 'notification_settings_card.dart';
@@ -446,10 +447,15 @@ class ProfileContent extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => SuggestDilemmaSheet.show(context),
                 ),
-                _LinkTile(
-                  icon: Icons.star_outline_rounded,
-                  label: l10n.rateAppLabel,
-                  url: AppLinks.playStore,
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.star_outline_rounded),
+                  title: Text(
+                    l10n.rateAppLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => ReviewPromptService.openStoreReview(),
                 ),
                 _LinkTile(
                   icon: Icons.privacy_tip_outlined,

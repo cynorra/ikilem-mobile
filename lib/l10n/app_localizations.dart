@@ -619,6 +619,21 @@ class AppLocalizations {
   String get rateAppLabel =>
       isTr ? 'Google Play\'de değerlendir' : 'Rate on Google Play';
 
+  // ---- Samimi & politika uyumlu Play Store değerlendirme isteği ----
+  String get reviewPromptTitle =>
+      isTr ? 'Küçük bir ricamız var ♥' : 'A small favor to ask ♥';
+  String get reviewPromptBody => isTr
+      ? 'İkilem\'i bağımsız bir ekip olarak her gün özenle geliştiriyoruz. Play Store\'da bırakacağın dürüst bir yorum hem bize yol gösterir hem de yeni insanların bizi keşfetmesine yardımcı olur.'
+      : 'We build Dilemma with care as an indie team. An honest review on Google Play helps us improve and helps more people discover the app.';
+  String get reviewPromptRate =>
+      isTr ? 'Play Store\'da değerlendir' : 'Rate on Google Play';
+  String get reviewPromptLater => isTr ? 'Daha sonra' : 'Maybe later';
+  String get reviewPromptDone =>
+      isTr ? 'Zaten yorum yaptım' : 'I already reviewed';
+  String get reviewPromptThanks => isTr
+      ? 'Desteğin için çok teşekkürler ♥'
+      : 'Thank you so much for your support ♥';
+
   // ---- Kendi ikilemini öner & anında paylaş ----
   String get suggestDilemmaTitle =>
       isTr ? 'Kendi İkilemini Öner' : 'Suggest a Dilemma';

@@ -96,4 +96,13 @@ class AnalyticsService {
       parameters: {'redeemed_code': redeemedCode ? 1 : 0},
     );
   }
+
+  // 11. Play Store değerlendirme isteği etkileşimi
+  static Future<void> logReviewPromptAction(String action) async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(
+      name: 'review_prompt_action',
+      parameters: {'action': action}, // 'shown', 'rate', 'later', 'already_done'
+    );
+  }
 }
