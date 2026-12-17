@@ -23,6 +23,7 @@ class TodayView extends StatelessWidget {
   final ValueChanged<double> onPredict;
   final VoidCallback onSubmit;
   final VoidCallback? onShare;
+  final VoidCallback? onInvite;
 
   /// Oy verildiyse gösterilen sonuç (canlı sayaçlara bağlı widget).
   final Widget? result;
@@ -53,6 +54,7 @@ class TodayView extends StatelessWidget {
     required this.onPredict,
     required this.onSubmit,
     this.onShare,
+    this.onInvite,
     this.result,
     this.footer,
     this.insight,
@@ -230,6 +232,14 @@ class TodayView extends StatelessWidget {
                                     ],
                                   ),
                                 ),
+                              if (onInvite != null) ...[
+                                const SizedBox(width: 8),
+                                PremiumIconPill(
+                                  icon: Icons.person_add_alt_1_rounded,
+                                  tooltip: l10n.inviteBannerTitle,
+                                  onPressed: onInvite,
+                                ),
+                              ],
                               if (hasVoted && onShare != null) ...[
                                 const SizedBox(width: 8),
                                 PremiumIconPill(
@@ -375,6 +385,18 @@ class TodayView extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (onShare != null) ...[
+                            const SizedBox(height: 10),
+                            PremiumButton(
+                              label: l10n.shareChallengeCta,
+                              icon: Icons.auto_awesome_rounded,
+                              enableSheen: true,
+                              gradient: const LinearGradient(
+                                colors: [AppColors.a, AppColors.b],
+                              ),
+                              onPressed: onShare,
+                            ),
+                          ],
                           if (playMore != null) ...[
                             const SizedBox(height: 8),
                             playMore!,

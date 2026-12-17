@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../services/lobby_service.dart';
 import '../services/performance_monitor.dart';
 import '../widgets/archive_list.dart';
+import '../widgets/invite_card.dart';
 import '../widgets/lobby_widgets.dart';
 import '../widgets/premium_motion.dart';
 import 'lobby_screen.dart';
@@ -193,7 +194,16 @@ class _LobbyHubScreenState extends State<LobbyHubScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l10n.lobbyTitle)),
+      appBar: AppBar(
+        title: Text(l10n.lobbyTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            tooltip: l10n.inviteBannerTitle,
+            onPressed: () => InviteSheet.show(context, source: 'lobby'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: LobbyIntro(
           busy: _busy,

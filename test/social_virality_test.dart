@@ -1,0 +1,163 @@
+import 'package:dilemma/l10n/app_localizations.dart';
+import 'package:dilemma/services/extra_play_service.dart';
+import 'package:dilemma/services/referral_service.dart';
+import 'package:dilemma/theme/app_theme.dart';
+import 'package:dilemma/utils/badge_util.dart';
+import 'package:dilemma/widgets/invite_card.dart';
+import 'package:dilemma/widgets/story_export_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _wrap(Widget child, {Locale locale = const Locale('tr')}) {
+  return MaterialApp(
+    locale: locale,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    theme: AppTheme.darkTheme,
+    home: Scaffold(body: SingleChildScrollView(child: child)),
+  );
+}
+
+void main() {
+  group('ReferralService', () {
+    test('codeForUid is deterministic, 6 chars, and omits ambiguous chars', () {
+      final a1 = ReferralService.codeForUid('user_abc_123');
+      final a2 = ReferralService.codeForUid('user_abc_123');
+      final b = ReferralService.codeForUid('user_xyz_999');
+
+      expect(a1, equals(a2));
+      expect(a1.length, 6);
+      expect(ReferralService.isValidCode(a1), isTrue);
+      expect(a1, isNot(equals(b)));
+      expect(RegExp(r'[0O1IL]').hasMatch(a1), isFalse);
+    });
+
+    test('normalizeCode and isValidCode handle whitespace and symbols', () {
+      expect(ReferralService.normalizeCode(' ab-12 cd '), 'AB12CD');
+      expect(ReferralService.isValidCode('ab-12 cd'), isTrue);
+      expect(ReferralService.isValidCode('SHORT'), isFalse);
+      expect(ReferralService.isValidCode('TOOLONG7'), isFalse);
+    });
+
+    test('redeemCode enforces own-code, single-use, and grants +3 plays', () async {
+      SharedPreferences.setMockInitialValues({});
+      final myCode = await ReferralService.getOrCreateMyCode();
+      final before = await ExtraPlayService.remainingToday();
+
+      expect(await ReferralService.redeemCode('123'), RedeemResult.invalid);
+      expect(await ReferralService.redeemCode(myCode), RedeemResult.ownCode);
+
+      final friendCode = myCode == 'K9M4XP' ? 'T7R2WN' : 'K9M4XP';
+      expect(await ReferralService.redeemCode(friendCode), RedeemResult.success);
+
+      final after = await ExtraPlayService.remainingToday();
+      expect(after, before + ExtraPlayService.bonusPerAd);
+
+      // İkinci kez kullanılamaz.
+      expect(
+        await ReferralService.redeemCode('V8Q3ZP'),
+        RedeemResult.alreadyUsed,
+      );
+    });
+  });
+
+  group('Social Badges', () {
+    test('connector and influencer unlock from invited_count', () {
+      final none = BadgeUtil.evaluate(BadgeStats.fromUser({'invited_count': 0}));
+      expect(
+        none.firstWhere((b) => b.id == BadgeId.connector).earned,
+        isFalse,
+      );
+
+      final one = BadgeUtil.evaluate(BadgeStats.fromUser({'invited_count': 1}));
+      expect(
+        one.firstWhere((b) => b.id == BadgeId.connector).earned,
+        isTrue,
+      );
+      expect(
+        one.firstWhere((b) => b.id == BadgeId.influencer).earned,
+        isFalse,
+      );
+
+      final five = BadgeUtil.evaluate(BadgeStats.fromUser({'invited_count': 5}));
+      expect(
+        five.firstWhere((b) => b.id == BadgeId.influencer).earned,
+        isTrue,
+      );
+    });
+  });
+
+  group('Viral Social Widgets render cleanly', () {
+    testWidgets('StoryExportCard renders in result and blind modes (TR & EN)',
+        (tester) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        for (final blind in [false, true]) {
+          await tester.pumpWidget(
+            _wrap(
+              StoryExportCard(
+                date: '17 Ara',
+                questionTitle: 'Ömür boyu ücretsiz uçuş mu, 5 yıldızlı otel mi?',
+                optionA: 'Ücretsiz uçuş',
+                optionB: 'Ücretsiz 5 yıldızlı otel',
+                userChoice: 'A',
+                percentA: 64,
+                streak: 7,
+                blindMode: blind,
+              ),
+              locale: locale,
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+        }
+      }
+    });
+
+    testWidgets('PersonaExportCard renders cleanly without overflow',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const PersonaExportCard(
+            archetypeTitle: 'Hesaplı Stratejist',
+            archetypeSubtitle: 'Riski sever ama hamlesini hesaplar.',
+            archetypeIcon: Icons.trending_up_rounded,
+            streak: 12,
+            totalScore: 480,
+            pragmatism: 0.6,
+            risk: 0.45,
+            individualism: -0.2,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('InviteCard renders cleanly on narrow 320px screen',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: InviteCard(analyticsSource: 'test'),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

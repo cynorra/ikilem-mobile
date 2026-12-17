@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,12 +19,13 @@ import '../utils/fallback_dilemma.dart';
 import '../utils/locale_helper.dart';
 import '../utils/server_time_util.dart';
 import '../utils/streak_util.dart';
-import '../utils/story_share_util.dart';
 import '../widgets/dilemma_ad_banner.dart';
+import '../widgets/invite_card.dart';
 import '../widgets/persona_insight.dart';
 import '../widgets/play_more_button.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/result_bar.dart';
+import '../widgets/social_share_sheet.dart';
 import '../widgets/today_view.dart';
 
 class MainDilemmaScreen extends StatefulWidget {
@@ -308,6 +310,45 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
     );
   }
 
+  Future<int> _fetchCurrentPercentA() async {
+    if (Firebase.apps.isEmpty) return 50;
+    try {
+      final snap = await FirebaseDatabase.instance
+          .ref('daily_counts/$_todayDate')
+          .get();
+      final val = snap.value;
+      if (val is Map) {
+        final a = (val['count_a'] as num?)?.toInt() ?? 0;
+        final b = (val['count_b'] as num?)?.toInt() ?? 0;
+        final total = a + b;
+        if (total > 0) return ((a / total) * 100).round();
+      }
+    } catch (_) {}
+    return 50;
+  }
+
+  Future<void> _openShareStudio({
+    required String dayLabel,
+    required String title,
+    required String optionA,
+    required String optionB,
+  }) async {
+    final choice = _userChoice;
+    if (choice == null) return;
+    final pctA = await _fetchCurrentPercentA();
+    if (!mounted) return;
+    await SocialShareSheet.showDilemma(
+      context,
+      date: dayLabel,
+      questionTitle: title,
+      optionA: optionA,
+      optionB: optionB,
+      userChoice: choice,
+      percentA: pctA,
+      streak: _streak,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -383,13 +424,13 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
           onSelect: _onOptionSelected,
           onPredict: (v) => setState(() => _predictedPercentA = v),
           onSubmit: _submitVoteAndPrediction,
-          onShare: () async {
-            await StoryShareUtil.captureAndShare(
-              _shareKey,
-              shareText: l10n.shareStoryText,
-            );
-            await AnalyticsService.logStoryShared(_todayDate);
-          },
+          onShare: () => _openShareStudio(
+            dayLabel: formatDayLabel(_todayDate, languageCode: lang),
+            title: title,
+            optionA: optionA,
+            optionB: optionB,
+          ),
+          onInvite: () => InviteSheet.show(context, source: 'today'),
           result: _hasVotedToday
               ? LiveResultBar(
                   todayDate: _todayDate,

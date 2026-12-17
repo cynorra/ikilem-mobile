@@ -10,8 +10,10 @@ import '../services/performance_monitor.dart';
 import '../theme/app_theme.dart';
 import '../utils/locale_helper.dart';
 import '../widgets/dilemma_widgets.dart';
+import '../widgets/invite_card.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/responsive_container.dart';
+import '../widgets/social_share_sheet.dart';
 
 enum _Phase { loading, error, allPlayed, limit, question, result }
 
@@ -183,15 +185,30 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
           icon: Icons.hourglass_bottom_rounded,
           title: l10n.extraLimitTitle,
           text: l10n.extraLimitBody,
-          action: AdConfig.hasRewarded
-              ? PremiumButton(
+          action: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (AdConfig.hasRewarded) ...[
+                PremiumButton(
                   label: l10n.extraWatchAd,
                   icon: Icons.play_circle_outline_rounded,
                   gradient: AppColors.choiceGradient('A'),
                   enableSheen: true,
                   onPressed: _watchAd,
-                )
-              : null,
+                ),
+                const SizedBox(height: 10),
+              ],
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await InviteSheet.show(context, source: 'extra_limit');
+                  if (mounted) _loadNext();
+                },
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: Text(l10n.inviteBannerTitle),
+              ),
+            ],
+          ),
         );
       case _Phase.question:
       case _Phase.result:
@@ -336,14 +353,37 @@ class _ExtraPlayScreenState extends State<ExtraPlayScreen> {
                 index: 0,
                 child: _CrowdBar(pctA: _result!.pctA, total: _result!.total),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               StaggeredEntrance(
                 index: 1,
-                child: PremiumButton(
-                  label: l10n.extraNext,
-                  icon: Icons.arrow_forward_rounded,
-                  enableSheen: true,
-                  onPressed: _loadNext,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PremiumButton(
+                        label: l10n.extraNext,
+                        icon: Icons.arrow_forward_rounded,
+                        enableSheen: true,
+                        onPressed: _loadNext,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton.filledTonal(
+                      tooltip: l10n.shareChallengeCta,
+                      onPressed: () => SocialShareSheet.showDilemma(
+                        context,
+                        date: l10n.extraScreenTitle,
+                        questionTitle: LocaleHelper.extractTitle(data, lang: lang),
+                        optionA: a,
+                        optionB: b,
+                        userChoice: _choice ?? 'A',
+                        percentA: _result!.pctA,
+                      ),
+                      icon: const Icon(Icons.ios_share_rounded),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(54, 54),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

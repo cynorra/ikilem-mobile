@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config/app_links.dart';
+
 /// Uygulama dil yöneticisi (Sistem / Türkçe / English).
 class LocaleController extends ValueNotifier<Locale?> {
   static const _prefKey = 'app_locale';
@@ -102,8 +104,8 @@ class AppLocalizations {
   String get lockDecision => isTr ? 'Kararımı kilitle' : 'Lock my decision';
   String get shareStoryTooltip => isTr ? 'Hikayede paylaş' : 'Share as story';
   String get shareStoryText => isTr
-      ? 'Günün ikileminde ben seçimimi yaptım. Sen hangi taraftasın?'
-      : 'I made my choice in today\'s dilemma. Which side are you on?';
+      ? 'Günün ikileminde ben seçimimi yaptım. Sen hangi taraftasın?\n${AppLinks.playStoreUrl}'
+      : 'I made my choice in today\'s dilemma. Which side are you on?\n${AppLinks.playStoreUrl}';
   String get storyExportBrand => isTr ? 'İKİLEM' : 'DILEMMA';
   String get storyExportCta => isTr
       ? 'Sen hangi taraftasın?  •  İkilem'
@@ -178,8 +180,8 @@ class AppLocalizations {
   String get lobbyCodeCopied =>
       isTr ? 'Lobi kodu kopyalandı' : 'Lobby code copied';
   String lobbyShareMessage(String code) => isTr
-      ? 'Günün ikileminde taraf seç, bana katıl! İkilem lobi kodum: $code'
-      : 'Pick a side in today\'s dilemma and join me! My Dilemma lobby code: $code';
+      ? 'Günün ikileminde taraf seç, bana katıl! İkilem lobi kodum: $code\n${AppLinks.playStoreUrl}'
+      : 'Pick a side in today\'s dilemma and join me! My Dilemma lobby code: $code\n${AppLinks.playStoreUrl}';
   String get lobbySplitLabel => isTr ? 'LOBİ DAĞILIMI' : 'LOBBY SPLIT';
   String get membersLabel => isTr ? 'Üyeler' : 'Members';
   String votedProgress(int voted, int total) =>
@@ -450,6 +452,8 @@ class AppLocalizations {
     'bullseye' => isTr ? 'Tam İsabet' : 'Bullseye',
     'sharpshooter' => isTr ? 'Keskin Nişancı' : 'Sharpshooter',
     'maverick' => isTr ? 'Aykırı' : 'Maverick',
+    'connector' => isTr ? 'Davetçi' : 'Connector',
+    'influencer' => isTr ? 'Topluluk Lideri' : 'Trendsetter',
     _ => isTr ? '500 Puan' : '500 Points',
   };
   String badgeHint(String id) => switch (id) {
@@ -462,6 +466,10 @@ class AppLocalizations {
     'sharpshooter' => isTr ? '5 kez tam isabet yap' : 'Land 5 bullseyes',
     'maverick' =>
       isTr ? 'Azınlık tarafını 5 kez seç' : 'Pick the minority side 5 times',
+    'connector' =>
+      isTr ? 'İlk arkadaşını İkilem\'e davet et' : 'Invite your first friend to Dilemma',
+    'influencer' =>
+      isTr ? '5 arkadaşını İkilem\'e davet et' : 'Invite 5 friends to Dilemma',
     _ => isTr ? 'Toplam 500 puana ulaş' : 'Reach 500 total points',
   };
 
@@ -476,8 +484,8 @@ class AppLocalizations {
   String get recapBest => isTr ? 'En iyi gün' : 'Best day';
   String get recapShare => isTr ? 'Özeti paylaş' : 'Share recap';
   String recapShareText(int votes, int pts) => isTr
-      ? 'Son 7 günde İkilem\'de $votes oy verdim ve $pts puan topladım! Sen de dene.'
-      : 'This week in Dilemma I cast $votes votes and scored $pts points! Try it.';
+      ? 'Son 7 günde İkilem\'de $votes oy verdim ve $pts puan topladım! Sen de dene:\n${AppLinks.playStoreUrl}'
+      : 'This week in Dilemma I cast $votes votes and scored $pts points! Try it:\n${AppLinks.playStoreUrl}';
 
   // ---- Bildirim izni ----
   String get notifAskTitle =>
@@ -503,6 +511,113 @@ class AppLocalizations {
   String get notifSystemBlocked => isTr
       ? 'Bildirimler sistem ayarlarında bu uygulama için kapalı. Hatırlatma almak için telefon ayarlarından aç.'
       : 'Notifications are turned off for this app in system settings. Turn them on there to get reminders.';
+
+  // ---- Sosyal paylaşım & meydan okuma stüdyosu ----
+  String get shareStudioTitle =>
+      isTr ? 'Paylaş ve Meydan Oku' : 'Share & Challenge';
+  String get shareModeResult => isTr ? 'Sonucum' : 'My Result';
+  String get shareModeChallenge =>
+      isTr ? 'Meydan Oku (Gizli)' : 'Challenge (Blind)';
+  String get shareAsStoryImage =>
+      isTr ? '9:16 Story Görseli Paylaş' : 'Share 9:16 Story Image';
+  String get shareAsTextPoll =>
+      isTr ? 'WhatsApp / X Anketi Paylaş' : 'Share as Text Poll';
+  String get copyChallengeText =>
+      isTr ? 'Metni kopyala' : 'Copy challenge text';
+  String get copiedToClipboard =>
+      isTr ? 'Panoya kopyalandı!' : 'Copied to clipboard!';
+  String get shareChallengeCta =>
+      isTr ? 'Arkadaşlarına meydan oku' : 'Challenge friends';
+  String get challengeHiddenBadge =>
+      isTr ? 'SEÇİMİM GİZLİ' : 'MY PICK IS HIDDEN';
+  String get challengeHiddenHint => isTr
+      ? 'Ben tarafımı seçtim. Sence A mı B mi?'
+      : 'I locked my pick. Would you go A or B?';
+  String challengeTextPoll({
+    required String title,
+    required String optionA,
+    required String optionB,
+    required bool blind,
+    required String? userChoice,
+    required int? percentA,
+  }) {
+    if (isTr) {
+      final hook = blind || userChoice == null
+          ? 'Ben seçimimi kilitledim, sen hangisini seçerdin?'
+          : 'Ben $userChoice dedim (Kitle: %${percentA ?? 50} A). Sen hangi taraftasın?';
+      return '⚡ İKİLEM: $title\n\n🅰️ $optionA\n🅱️ $optionB\n\n$hook\n👇 ${AppLinks.playStoreUrl}';
+    }
+    final hook = blind || userChoice == null
+        ? 'I locked my pick — which side would YOU choose?'
+        : 'I picked $userChoice (Crowd: ${percentA ?? 50}% A). Which side are you on?';
+    return '⚡ DILEMMA: $title\n\n🅰️ $optionA\n🅱️ $optionB\n\n$hook\n👇 ${AppLinks.playStoreUrl}';
+  }
+
+  // ---- Karakter kartı paylaşımı ----
+  String get sharePersonaButton =>
+      isTr ? 'Karakterini paylaş' : 'Share persona';
+  String get personaCardHeader =>
+      isTr ? 'KARAKTER PROFİLİM' : 'MY PERSONA CARD';
+  String get personaExportCta =>
+      isTr ? 'Senin karakterin ne?  •  İkilem' : 'What\'s your persona?  •  Dilemma';
+  String personaShareText(String archetype) => isTr
+      ? 'İkilem\'deki karakterim: "$archetype"! Seninki ne çıkar? Test et:\n${AppLinks.playStoreUrl}'
+      : 'My Dilemma persona is "$archetype"! What\'s yours? Find out:\n${AppLinks.playStoreUrl}';
+
+  // ---- Arkadaş davet et & referans sistemi ----
+  String get inviteSection => isTr ? 'ARKADAŞINI DAVET ET' : 'INVITE FRIENDS';
+  String get inviteHeadline => isTr
+      ? 'Arkadaşlarını getir, +3 ekstra hak kazan!'
+      : 'Bring friends, earn +3 bonus dilemmas!';
+  String get inviteSubtitle => isTr
+      ? 'Kişisel kodunu paylaş; arkadaşın kodu girdiğinde ikiniz de +3 ekstra ikilem hakkı ve +25 puan kazanırsınız.'
+      : 'Share your personal code; when a friend redeems it, you both unlock +3 extra dilemmas and +25 bonus points.';
+  String get yourInviteCode => isTr ? 'DAVET KODUN' : 'YOUR INVITE CODE';
+  String get inviteShareButton =>
+      isTr ? 'Davet linkini paylaş' : 'Share invite link';
+  String get inviteCopyButton => isTr ? 'Kodu kopyala' : 'Copy code';
+  String get inviteCodeCopied =>
+      isTr ? 'Davet kodun kopyalandı!' : 'Invite code copied!';
+  String get inviteRedeemTitle =>
+      isTr ? 'Arkadaşının kodu var mı?' : 'Have a friend\'s code?';
+  String get inviteRedeemHint =>
+      isTr ? '6 haneli davet kodu' : '6-character invite code';
+  String get inviteRedeemAction => isTr ? 'Ödülü Al' : 'Claim Reward';
+  String get inviteRedeemSuccess => isTr
+      ? 'Harika! +3 ekstra ikilem ve +25 bonus puan hesabına eklendi!'
+      : 'Awesome! +3 extra dilemmas and +25 bonus points added!';
+  String get inviteRedeemAlreadyUsed => isTr
+      ? 'Daha önce bir davet kodu kullandın.'
+      : 'You have already redeemed an invite code.';
+  String get inviteRedeemOwnCode => isTr
+      ? 'Kendi davet kodunu kullanamazsın.'
+      : 'You cannot redeem your own invite code.';
+  String get inviteRedeemInvalid => isTr
+      ? 'Lütfen geçerli 6 haneli bir kod gir.'
+      : 'Please enter a valid 6-character code.';
+  String get inviteRedeemNotFound => isTr
+      ? 'Bu kod bulunamadı. Kodu kontrol edip tekrar dene.'
+      : 'Invite code not found. Double-check and try again.';
+  String inviteShareMessage(String code) => isTr
+      ? 'Her gün tek bir İkilem, kitleyi tahmin et ve karakterini keşfet! Davet kodumla ($code) katıl, anında +3 ekstra ikilem & +25 puan kazan:\n${AppLinks.playStoreUrl}'
+      : 'One daily Dilemma — predict the crowd and discover your persona! Join with my code ($code) for +3 extra dilemmas & +25 bonus points:\n${AppLinks.playStoreUrl}';
+  String inviteStatsCount(int count) => isTr
+      ? (count == 0
+          ? 'Henüz davet edilen arkadaş yok'
+          : '$count arkadaşın senin kodunla katıldı')
+      : (count == 0
+          ? 'No friends joined yet'
+          : (count == 1
+              ? '1 friend joined with your code'
+              : '$count friends joined with your code'));
+  String get inviteRewardBadge => isTr ? '+3 HAK • +25 PUAN' : '+3 PLAYS • +25 PTS';
+  String get inviteBannerTitle =>
+      isTr ? 'Arkadaşını davet et' : 'Invite a friend';
+  String get inviteBannerSub => isTr
+      ? 'Kodunu paylaş, +3 ekstra hak kazan'
+      : 'Share your code for +3 bonus plays';
+  String get rateAppLabel =>
+      isTr ? 'Google Play\'de değerlendir' : 'Rate on Google Play';
 
   // ---- Genel hata ----
   String get errGeneric => isTr

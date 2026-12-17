@@ -5,6 +5,7 @@ class BadgeStats {
   final int totalScore;
   final int bullseyes;
   final int minorityPicks;
+  final int invitedFriends;
 
   const BadgeStats({
     this.votes = 0,
@@ -12,6 +13,7 @@ class BadgeStats {
     this.totalScore = 0,
     this.bullseyes = 0,
     this.minorityPicks = 0,
+    this.invitedFriends = 0,
   });
 
   factory BadgeStats.fromUser(Map<String, dynamic> d) {
@@ -24,6 +26,7 @@ class BadgeStats {
       totalScore: n('total_score'),
       bullseyes: n('bullseyes'),
       minorityPicks: n('minority_picks'),
+      invitedFriends: n('invited_count'),
     );
   }
 }
@@ -37,6 +40,8 @@ enum BadgeId {
   sharpshooter,
   maverick,
   points500,
+  connector,
+  influencer,
 }
 
 class BadgeProgress {
@@ -60,5 +65,7 @@ class BadgeUtil {
         BadgeProgress(BadgeId.sharpshooter, s.bullseyes, 5),
         BadgeProgress(BadgeId.maverick, s.minorityPicks, 5),
         BadgeProgress(BadgeId.points500, s.totalScore, 500),
+        BadgeProgress(BadgeId.connector, s.invitedFriends, 1),
+        BadgeProgress(BadgeId.influencer, s.invitedFriends, 5),
       ];
 }

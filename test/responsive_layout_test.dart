@@ -220,8 +220,8 @@ void main() {
             );
           });
           _noException(t);
-          // "x / 8 kazanıldı" metni, kendi kartının sağ kenarına yaslı olmalı.
-          final earned = find.textContaining('/ 8');
+          // "x / N kazanıldı" metni, kendi kartının sağ kenarına yaslı olmalı.
+          final earned = find.textContaining('/ ${BadgeId.values.length}');
           await t.scrollUntilVisible(
             earned,
             300,

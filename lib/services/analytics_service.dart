@@ -42,4 +42,40 @@ class AnalyticsService {
       parameters: {'recovered_days': streakCount},
     );
   }
+
+  // 5. Davet paylaşımı yapıldığında
+  static Future<void> logInviteShared({required String source}) async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(
+      name: 'invite_shared',
+      parameters: {'source': source},
+    );
+  }
+
+  // 6. Arkadaş davet kodu kullanıldığında
+  static Future<void> logReferralRedeemed() async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(name: 'referral_redeemed');
+  }
+
+  // 7. Karakter kartı paylaşıldığında
+  static Future<void> logPersonaShared(String archetype) async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(
+      name: 'persona_shared',
+      parameters: {'archetype': archetype},
+    );
+  }
+
+  // 8. Sosyal meydan okuma / anket paylaşıldığında
+  static Future<void> logChallengeShared({
+    required String format,
+    required String mode,
+  }) async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(
+      name: 'challenge_shared',
+      parameters: {'format': format, 'mode': mode},
+    );
+  }
 }

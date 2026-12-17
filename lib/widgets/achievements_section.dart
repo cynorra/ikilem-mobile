@@ -220,6 +220,8 @@ IconData _badgeIcon(BadgeId id) => switch (id) {
   BadgeId.sharpshooter => Icons.track_changes_rounded,
   BadgeId.maverick => Icons.explore_rounded,
   BadgeId.points500 => Icons.bolt_rounded,
+  BadgeId.connector => Icons.person_add_alt_1_rounded,
+  BadgeId.influencer => Icons.groups_rounded,
 };
 
 class _BadgesCard extends StatelessWidget {

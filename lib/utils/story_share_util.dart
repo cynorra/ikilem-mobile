@@ -10,12 +10,14 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
 class StoryShareUtil {
-  /// GlobalKey atanmış RepaintBoundary widget'ını yakalar, opak tema + A/B aura
-  /// çerçevesi üzerine birleştirir ve Story olarak paylaşır.
+  /// GlobalKey atanmış RepaintBoundary widget'ını yakalar, isteğe bağlı olarak
+  /// opak tema + A/B aura çerçevesi üzerine birleştirir ve Story olarak paylaşır.
   static Future<void> captureAndShare(
     GlobalKey boundaryKey, {
     String? shareText,
     Color? backgroundColor,
+    bool addFrame = true,
+    String fileName = 'dilemma_today.png',
   }) async {
     try {
       final ctx = boundaryKey.currentContext;
@@ -29,16 +31,17 @@ class StoryShareUtil {
 
       // 3.0 pixel ratio ile kristal netliğinde çıktı
       final ui.Image raw = await boundary.toImage(pixelRatio: 3.0);
-      final ui.Image framed = await _composeFramedPoster(raw, bg, isDark);
-      raw.dispose();
+      final ui.Image output =
+          addFrame ? await _composeFramedPoster(raw, bg, isDark) : raw;
+      if (addFrame) raw.dispose();
 
-      final byteData = await framed.toByteData(format: ui.ImageByteFormat.png);
-      framed.dispose();
+      final byteData = await output.toByteData(format: ui.ImageByteFormat.png);
+      output.dispose();
       if (byteData == null) return;
       final pngBytes = byteData.buffer.asUint8List();
 
       final tempDir = await getTemporaryDirectory();
-      final file = await File('${tempDir.path}/dilemma_today.png').create();
+      final file = await File('${tempDir.path}/$fileName').create();
       await file.writeAsBytes(pngBytes);
 
       await SharePlus.instance.share(

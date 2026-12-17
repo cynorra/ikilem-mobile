@@ -5,9 +5,11 @@ import '../config/app_links.dart';
 import '../l10n/app_localizations.dart';
 import '../services/consent_service.dart';
 import '../theme/app_theme.dart';
+import 'invite_card.dart';
 import 'notification_settings_card.dart';
 import 'premium_motion.dart';
 import 'responsive_container.dart';
+import 'social_share_sheet.dart';
 
 String deriveTitle(double pragmatism, double risk, double individualism) =>
     AppLocalizations.current().archetypeTitle(pragmatism, risk, individualism);
@@ -113,6 +115,22 @@ class ProfileContent extends StatelessWidget {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      PremiumIconPill(
+                        icon: Icons.ios_share_rounded,
+                        tooltip: l10n.sharePersonaButton,
+                        onPressed: () => SocialShareSheet.showPersona(
+                          context,
+                          archetypeTitle: title,
+                          archetypeSubtitle: subtitle,
+                          archetypeIcon: archetypeIcon,
+                          streak: streak,
+                          totalScore: totalScore,
+                          pragmatism: pragmatism,
+                          risk: risk,
+                          individualism: individualism,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -213,6 +231,8 @@ class ProfileContent extends StatelessWidget {
             achievements!,
             const SizedBox(height: 16),
           ],
+          const InviteCard(analyticsSource: 'profile'),
+          const SizedBox(height: 16),
           if (showNotificationSettings) ...[
             const NotificationSettingsCard(),
             const SizedBox(height: 16),
@@ -415,6 +435,11 @@ class ProfileContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
+                _LinkTile(
+                  icon: Icons.star_outline_rounded,
+                  label: l10n.rateAppLabel,
+                  url: AppLinks.playStore,
+                ),
                 _LinkTile(
                   icon: Icons.privacy_tip_outlined,
                   label: l10n.privacyPolicy,
