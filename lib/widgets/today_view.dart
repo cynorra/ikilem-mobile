@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'dilemma_widgets.dart';
+import 'midnight_countdown.dart';
 import 'premium_motion.dart';
 import 'responsive_container.dart';
 
@@ -24,6 +25,7 @@ class TodayView extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback? onShare;
   final VoidCallback? onInvite;
+  final VoidCallback? onSuggest;
 
   /// Oy verildiyse gösterilen sonuç (canlı sayaçlara bağlı widget).
   final Widget? result;
@@ -55,6 +57,7 @@ class TodayView extends StatelessWidget {
     required this.onSubmit,
     this.onShare,
     this.onInvite,
+    this.onSuggest,
     this.result,
     this.footer,
     this.insight,
@@ -363,28 +366,7 @@ class TodayView extends StatelessWidget {
                         children: [
                           ?insight,
                           if (insight != null) const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.schedule_rounded,
-                                size: 14,
-                                color: s.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
-                                  l10n.scoreSettlesMidnight,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: s.onSurfaceVariant,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          const Center(child: MidnightCountdown()),
                           if (onShare != null) ...[
                             const SizedBox(height: 10),
                             PremiumButton(
@@ -400,6 +382,21 @@ class TodayView extends StatelessWidget {
                           if (playMore != null) ...[
                             const SizedBox(height: 8),
                             playMore!,
+                          ],
+                          if (onSuggest != null) ...[
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: onSuggest,
+                              icon: const Icon(
+                                Icons.lightbulb_outline_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                l10n.suggestDilemmaTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ],
                           ?footer,
                         ],

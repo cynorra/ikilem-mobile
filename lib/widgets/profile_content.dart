@@ -10,6 +10,7 @@ import 'notification_settings_card.dart';
 import 'premium_motion.dart';
 import 'responsive_container.dart';
 import 'social_share_sheet.dart';
+import 'suggest_dilemma_sheet.dart';
 
 String deriveTitle(double pragmatism, double risk, double individualism) =>
     AppLocalizations.current().archetypeTitle(pragmatism, risk, individualism);
@@ -435,6 +436,16 @@ class ProfileContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.lightbulb_outline_rounded),
+                  title: Text(
+                    l10n.suggestDilemmaTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => SuggestDilemmaSheet.show(context),
+                ),
                 _LinkTile(
                   icon: Icons.star_outline_rounded,
                   label: l10n.rateAppLabel,

@@ -21,11 +21,13 @@ import '../utils/server_time_util.dart';
 import '../utils/streak_util.dart';
 import '../widgets/dilemma_ad_banner.dart';
 import '../widgets/invite_card.dart';
+import '../widgets/onboarding_sheet.dart';
 import '../widgets/persona_insight.dart';
 import '../widgets/play_more_button.dart';
 import '../widgets/premium_motion.dart';
 import '../widgets/result_bar.dart';
 import '../widgets/social_share_sheet.dart';
+import '../widgets/suggest_dilemma_sheet.dart';
 import '../widgets/today_view.dart';
 
 class MainDilemmaScreen extends StatefulWidget {
@@ -135,6 +137,11 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
       setState(() {
         _isLoading = false;
       });
+      if (!_hasVotedToday && _questionData != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) OnboardingSheet.showIfNeeded(context);
+        });
+      }
     }
   }
 
@@ -431,6 +438,7 @@ class _MainDilemmaScreenState extends State<MainDilemmaScreen> {
             optionB: optionB,
           ),
           onInvite: () => InviteSheet.show(context, source: 'today'),
+          onSuggest: () => SuggestDilemmaSheet.show(context),
           result: _hasVotedToday
               ? LiveResultBar(
                   todayDate: _todayDate,

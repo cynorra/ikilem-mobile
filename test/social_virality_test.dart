@@ -4,7 +4,10 @@ import 'package:dilemma/services/referral_service.dart';
 import 'package:dilemma/theme/app_theme.dart';
 import 'package:dilemma/utils/badge_util.dart';
 import 'package:dilemma/widgets/invite_card.dart';
+import 'package:dilemma/widgets/midnight_countdown.dart';
+import 'package:dilemma/widgets/onboarding_sheet.dart';
 import 'package:dilemma/widgets/story_export_card.dart';
+import 'package:dilemma/widgets/suggest_dilemma_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +160,91 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('MidnightCountdown, SuggestDilemma & Onboarding', () {
+    test('formatUntilMidnight computes exact HH:MM:SS delta', () {
+      expect(
+        MidnightCountdown.formatUntilMidnight(DateTime(2026, 12, 17, 23, 59, 59)),
+        '00:00:01',
+      );
+      expect(
+        MidnightCountdown.formatUntilMidnight(DateTime(2026, 12, 17, 12, 30, 0)),
+        '11:30:00',
+      );
+    });
+
+    testWidgets('MidnightCountdown renders in TR and EN without overflow',
+        (tester) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        await tester.pumpWidget(
+          _wrap(
+            MidnightCountdown(
+              nowProvider: () => DateTime(2026, 12, 17, 20, 15, 30),
+              liveTick: false,
+            ),
+            locale: locale,
+          ),
+        );
+        await tester.pump();
+        expect(find.textContaining('03:44:30'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('SuggestDilemmaSheet opens cleanly on narrow screen',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => SuggestDilemmaSheet.show(ctx),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Kendi İkilemini Öner'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('OnboardingSheet shows once and persists seen flag',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => OnboardingSheet.showIfNeeded(ctx),
+              child: const Text('Show'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Show'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Her gün tek bir zor seçim'), findsOneWidget);
+
+      await tester.tap(find.text('Atla'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      // İkinci kez çağrıldığında açılmamalı.
+      await tester.tap(find.text('Show'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Her gün tek bir zor seçim'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

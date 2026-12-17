@@ -619,6 +619,55 @@ class AppLocalizations {
   String get rateAppLabel =>
       isTr ? 'Google Play\'de değerlendir' : 'Rate on Google Play';
 
+  // ---- Kendi ikilemini öner & anında paylaş ----
+  String get suggestDilemmaTitle =>
+      isTr ? 'Kendi İkilemini Öner' : 'Suggest a Dilemma';
+  String get suggestDilemmaSubtitle => isTr
+      ? 'Aklındaki zor seçimi yaz; günün sorusu seçilsin veya hemen arkadaşlarınla paylaş!'
+      : 'Write a tough choice — get featured as the daily dilemma or share it with friends right away!';
+  String get suggestQuestionLabel =>
+      isTr ? 'İkilem sorusu' : 'Dilemma question';
+  String get suggestQuestionHint => isTr
+      ? 'Örn: Ömür boyu tek bir şehirde yaşamak mı, her yıl taşınmak mı?'
+      : 'e.g., Live in one city forever or move every single year?';
+  String get suggestOptionALabel => isTr ? 'Seçenek A' : 'Option A';
+  String get suggestOptionBLabel => isTr ? 'Seçenek B' : 'Option B';
+  String get suggestSubmitAndShare =>
+      isTr ? 'Gönder ve Paylaş' : 'Submit & Share';
+  String get suggestOnlyShare =>
+      isTr ? 'Sadece Kart Oluştur' : 'Create Card Only';
+  String get suggestValidationError => isTr
+      ? 'Lütfen soru (en az 6 karakter), A ve B seçeneklerini doldur.'
+      : 'Please enter a question (6+ chars) and both A & B options.';
+  String get suggestSubmittedSnack => isTr
+      ? 'Harika! İkilemin incelemeye gönderildi — şimdi arkadaşlarına meydan oku!'
+      : 'Awesome! Your dilemma was submitted — now challenge your friends!';
+  String get suggestCustomBadge => isTr ? 'ÖZEL İKİLEM' : 'CUSTOM DILEMMA';
+
+  // ---- Yeni ikilem geri sayımı ----
+  String nextDilemmaCountdown(String hhmmss) =>
+      isTr ? 'Yeni ikileme $hhmmss' : 'Next dilemma in $hhmmss';
+
+  // ---- İlk açılış karşılama (Onboarding) ----
+  String get onboardingSkip => isTr ? 'Atla' : 'Skip';
+  String get onboardingNext => isTr ? 'Devam' : 'Next';
+  String get onboardingStart => isTr ? 'Oyna' : 'Start Playing';
+  String get onboardingTitle1 =>
+      isTr ? 'Her gün tek bir zor seçim' : 'One tough choice every day';
+  String get onboardingBody1 => isTr
+      ? 'Tarafını seç, kitlenin yüzde kaçının seninle aynı fikirde olacağını tahmin et ve puan topla.'
+      : 'Pick your side, predict what percentage of the crowd agrees with you, and earn points.';
+  String get onboardingTitle2 =>
+      isTr ? 'Karakterini keşfet & paylaş' : 'Discover & share your persona';
+  String get onboardingBody2 => isTr
+      ? 'Her kararın seni şekillendirir. 9:16 Story kartlarınla arkadaşlarına meydan oku.'
+      : 'Every choice shapes your archetype. Challenge friends with 9:16 Story cards.';
+  String get onboardingTitle3 =>
+      isTr ? 'Davet et, +3 ekstra hak kazan' : 'Invite friends, earn +3 plays';
+  String get onboardingBody3 => isTr
+      ? 'Bir arkadaşının davet kodu varsa hemen aşağıya gir; ikiniz de +3 ekstra ikilem ve +25 puan kazanın.'
+      : 'Got a friend\'s invite code? Enter it below so you both unlock +3 extra dilemmas and +25 bonus points.';
+
   // ---- Genel hata ----
   String get errGeneric => isTr
       ? 'Bir şeyler ters gitti. Bağlantını kontrol edip tekrar dene.'

@@ -60,5 +60,23 @@ service cloud.firestore {
       );
       allow delete: if request.auth != null && resource.data.owner_uid == request.auth.uid;
     }
+
+    // Topluluk ikilem önerileri: giriş yapan kullanıcı kendi önerisini oluşturabilir,
+    // sadece kendi önerisini okuyabilir (moderasyon sonrası admin questions'a taşır).
+    match /user_submissions/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 6
+        && request.resource.data.title.size() <= 140
+        && request.resource.data.option_a is string
+        && request.resource.data.option_a.size() >= 1
+        && request.resource.data.option_a.size() <= 80
+        && request.resource.data.option_b is string
+        && request.resource.data.option_b.size() >= 1
+        && request.resource.data.option_b.size() <= 80;
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
   }
 }

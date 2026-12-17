@@ -22,6 +22,7 @@ class SocialShareSheet {
     required String userChoice,
     required int percentA,
     int streak = 0,
+    bool initialBlindMode = false,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -36,6 +37,7 @@ class SocialShareSheet {
         userChoice: userChoice,
         percentA: percentA,
         streak: streak,
+        initialBlindMode: initialBlindMode,
       ),
     );
   }
@@ -78,6 +80,7 @@ class _DilemmaShareSheet extends StatefulWidget {
   final String userChoice;
   final int percentA;
   final int streak;
+  final bool initialBlindMode;
 
   const _DilemmaShareSheet({
     required this.date,
@@ -87,6 +90,7 @@ class _DilemmaShareSheet extends StatefulWidget {
     required this.userChoice,
     required this.percentA,
     required this.streak,
+    this.initialBlindMode = false,
   });
 
   @override
@@ -95,8 +99,14 @@ class _DilemmaShareSheet extends StatefulWidget {
 
 class _DilemmaShareSheetState extends State<_DilemmaShareSheet> {
   final GlobalKey _posterKey = GlobalKey();
-  bool _blindMode = false;
+  late bool _blindMode;
   bool _sharing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _blindMode = widget.initialBlindMode;
+  }
 
   String _pollText(AppLocalizations l10n) => l10n.challengeTextPoll(
         title: widget.questionTitle,
@@ -222,11 +232,14 @@ class _DilemmaShareSheetState extends State<_DilemmaShareSheet> {
               },
             ),
             const SizedBox(height: 16),
-            // 9:16 canlı önizleme — FittedBox ile her ekrana sığar, RepaintBoundary
-            // 360x640 tam çözünürlüklü Story kartını yakalar.
+            // 9:16 canlı önizleme — ekran yüksekliğine göre uyarlanır, yatayda da
+            // aksiyon butonları kaydırmadan görünür kalır.
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 330),
+                constraints: BoxConstraints(
+                  maxHeight:
+                      (MediaQuery.sizeOf(context).height * 0.36).clamp(180.0, 330.0),
+                ),
                 child: FittedBox(
                   fit: BoxFit.contain,
                   child: RepaintBoundary(
@@ -387,7 +400,10 @@ class _PersonaShareSheetState extends State<_PersonaShareSheet> {
             const SizedBox(height: 12),
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 350),
+                constraints: BoxConstraints(
+                  maxHeight:
+                      (MediaQuery.sizeOf(context).height * 0.40).clamp(190.0, 350.0),
+                ),
                 child: FittedBox(
                   fit: BoxFit.contain,
                   child: RepaintBoundary(

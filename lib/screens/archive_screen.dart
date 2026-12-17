@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/archive_list.dart';
 import '../widgets/premium_motion.dart';
+import '../widgets/suggest_dilemma_sheet.dart';
 
 class ArchiveScreen extends StatelessWidget {
   const ArchiveScreen({super.key});
@@ -19,7 +20,16 @@ class ArchiveScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l10n.archiveTitle)),
+      appBar: AppBar(
+        title: Text(l10n.archiveTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.lightbulb_outline_rounded),
+            tooltip: l10n.suggestDilemmaTitle,
+            onPressed: () => SuggestDilemmaSheet.show(context),
+          ),
+        ],
+      ),
       body: uid == null
           ? EmptyState(
               icon: Icons.history,

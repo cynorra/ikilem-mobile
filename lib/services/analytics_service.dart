@@ -78,4 +78,22 @@ class AnalyticsService {
       parameters: {'format': format, 'mode': mode},
     );
   }
+
+  // 9. Kullanıcı kendi ikilemini önerdiğinde
+  static Future<void> logDilemmaSubmitted({required String lang}) async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(
+      name: 'dilemma_submitted',
+      parameters: {'lang': lang},
+    );
+  }
+
+  // 10. İlk açılış karşılama tamamlandığında
+  static Future<void> logOnboardingCompleted({required bool redeemedCode}) async {
+    if (!_isReady) return;
+    await FirebaseAnalytics.instance.logEvent(
+      name: 'onboarding_completed',
+      parameters: {'redeemed_code': redeemedCode ? 1 : 0},
+    );
+  }
 }
